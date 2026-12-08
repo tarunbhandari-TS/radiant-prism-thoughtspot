@@ -72,23 +72,166 @@ document.addEventListener("ts:ready", function () {
     svg.innerHTML = g + '<circle cx="40" cy="40" r="4" fill="#fff"/>';
   })();
 
-  /* ---------- the hero: two slides, the art leans toward the pointer ---------- */
-  const slides = $$(".hx-slide"), dots = $$(".hx-dot"), hero = $("#hero");
-  let hi = 0, ht0 = performance.now(), paused = false;
-  const HD = 9000;
-  function showHero(i) { hi = i; slides.forEach((s, k) => s.classList.toggle("on", k === i)); dots.forEach((d, k) => { d.setAttribute("aria-selected", k === i); d.firstChild.style.transform = "scaleX(0)"; }); ht0 = performance.now(); }
-  dots.forEach((d, i) => d.addEventListener("click", () => showHero(i)));
-  hero.addEventListener("pointerenter", () => { paused = true; });
-  hero.addEventListener("pointerleave", () => { paused = false; });
+  /* ---------- the hero: one industry at a time. Each object is a piece of glass that takes in
+     white light and parts it into the Prism's cool arc; Spotter's note is pinned to it. ---------- */
+  const OBJ = (function () {
+    const P = (pts) => "M" + pts.map((p) => p[0] + " " + p[1]).join(" L") + " Z";
+    const pol = (a, r, cx, cy, ry) => [cx + Math.cos(a * Math.PI / 180) * r, cy + Math.sin(a * Math.PI / 180) * (ry || r)];
+    const o = {};
+    // aerospace: a rocket climbing to the right, its exhaust the parted light
+    o.aerospace = {
+      t: "translate(232 206) rotate(42)",
+      body: ["M0 -150 C38 -110 48 -50 44 40 L40 80 L-40 80 L-44 40 C-48 -50 -38 -110 0 -150 Z",
+             "M-44 6 L-88 66 L-82 104 L-40 80 Z", "M44 6 L88 66 L82 104 L40 80 Z", "M-26 80 L-32 102 L32 102 L26 80 Z"],
+      shade: [["M0 -150 C-38 -110 -48 -50 -44 40 L-40 80 L0 80 Z", .17], ["M0 -150 L0 80 L40 80 L44 40 C48 -50 38 -110 0 -150 Z", .04],
+              ["M-44 6 L-88 66 L-60 66 Z", .22], ["M44 6 L88 66 L60 66 Z", .05], ["M-26 80 L-32 102 L0 102 L0 80 Z", .2]],
+      spec: [["M-50 -8 L50 -8 L50 14 L-50 14 Z", .75]],
+      lines: ["M0 -150 L0 102", "M-44 40 L44 40", "M-38 -96 Q0 -88 38 -96", "M-88 66 L-60 66 L-40 80", "M88 66 L60 66 L40 80"],
+      rim: "M-44 40 C-48 -50 -38 -110 0 -150",
+      extra: '<circle cx="0" cy="-48" r="17" fill="rgb(8 10 24 / .55)" stroke="rgb(255 255 255 / .7)" stroke-width="1.4"/><path d="M-10 -56 A12 12 0 0 1 4 -61" stroke="#fff" stroke-opacity=".8" stroke-width="2" fill="none" stroke-linecap="round"/>',
+      box: [-90, -150, 180, 254],
+      hot: [34, 3],
+      fan: { o: [0, 104], a: 90, s: 30, len: 250, w: 56 }
+    };
+    // finance: three coins of glass, the top one cut like a gem
+    (function () {
+      const cs = [[212, 270], [228, 234], [220, 198]], rx = 118, ry = 38, t = 24, body = [], shade = [], lines = [], spec = [];
+      cs.forEach(([cx, cy], n) => {
+        body.push("M" + (cx - rx) + " " + cy + " L" + (cx - rx) + " " + (cy + t) + " A" + rx + " " + ry + " 0 0 0 " + (cx + rx) + " " + (cy + t) + " L" + (cx + rx) + " " + cy + " A" + rx + " " + ry + " 0 0 0 " + (cx - rx) + " " + cy + " A" + rx + " " + ry + " 0 0 0 " + (cx + rx) + " " + cy + " Z");
+        shade.push(["M" + (cx - rx) + " " + cy + " L" + (cx - rx) + " " + (cy + t) + " A" + rx + " " + ry + " 0 0 0 " + cx + " " + (cy + ry + t) + " L" + cx + " " + (cy + ry) + " A" + rx + " " + ry + " 0 0 1 " + (cx - rx) + " " + cy + " Z", .16]);
+        for (let k = 1; k < 24; k++) { const a = k / 24 * Math.PI, x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a); lines.push("M" + x.toFixed(1) + " " + y.toFixed(1) + " l0 " + t); }
+        if (n === 2) {
+          const v = Array.from({ length: 8 }, (_, i) => pol(i * 45 + 22.5, rx * .6, cx, cy, ry * .6)), w = Array.from({ length: 8 }, (_, i) => pol(i * 45 + 22.5, rx, cx, cy, ry));
+          v.forEach((p, i) => {
+            const q = v[(i + 1) % 8], f = P([[cx, cy], p, q]);
+            if (i === 5 || i === 6) spec.push([f, .55]); else shade.push([f, [.05, .1, .2, .24, .18, 0, 0, .08][i]]);
+            lines.push("M" + p[0].toFixed(1) + " " + p[1].toFixed(1) + " L" + w[i][0].toFixed(1) + " " + w[i][1].toFixed(1));
+          });
+          lines.push(P(v));
+        }
+      });
+      o.finance = { t: "", body, shade, spec, lines, rim: "M" + (220 - rx) + " 198 A" + rx + " " + ry + " 0 0 1 220 160", box: [96, 156, 252, 158], hot: [262, 190],
+        ray: [-30, 70, 116, 194], fan: { o: [344, 262], a: 20, s: 24, len: 150, w: 30 } };
+    })();
+    // gaming: a twenty-sided die
+    (function () {
+      const cx = 220, cy = 214, R = 150, H = Array.from({ length: 6 }, (_, k) => pol(-90 + 60 * k, R, cx, cy)), T = [pol(-90, R * .46, cx, cy), pol(30, R * .52, cx, cy), pol(150, R * .52, cx, cy)];
+      const F = [[[H[5], H[0], T[0]], .24], [[H[0], H[1], T[0]], .14], [[T[0], T[1], T[2]], .09], [[H[1], T[1], T[0]], .06], [[H[1], H[2], T[1]], -1], [[H[2], H[3], T[1]], .04],
+                 [[H[3], T[2], T[1]], .03], [[H[3], H[4], T[2]], .12], [[H[4], H[5], T[2]], .22], [[H[5], T[0], T[2]], .17]];
+      o.gaming = { t: "rotate(-8 220 214)", body: [P(H)], shade: F.filter((f) => f[1] > 0).map((f) => [P(f[0]), f[1]]), spec: F.filter((f) => f[1] < 0).map((f) => [P(f[0]), .6]),
+        lines: F.map((f) => P(f[0])), rim: "M" + H[3].join(" ") + " L" + H[4].join(" ") + " L" + H[5].join(" ") + " L" + H[0].join(" "), box: [cx - R, cy - R, 2 * R, 2 * R],
+        extra: '<text x="' + cx + '" y="' + (cy + 12) + '" text-anchor="middle" font-family="Geist Mono, ui-monospace, monospace" font-size="32" fill="#fff" fill-opacity=".6">20</text>',
+        hot: [(H[1][0] + T[1][0] + T[0][0]) / 3, (H[1][1] + T[1][1] + T[0][1]) / 3], ray: [-40, 110, 104, 150], fan: { o: [352, 262], a: 24, s: 24, len: 150, w: 30 } };
+    })();
+    // retail: a shopping bag
+    o.retail = {
+      t: "",
+      body: ["M146 176 L298 176 L318 360 L126 360 Z", "M298 176 L338 156 L354 336 L318 360 Z", "M146 176 L186 156 L338 156 L298 176 Z"],
+      shade: [["M146 176 L222 268 L126 360 Z", .2], ["M146 176 L298 176 L222 268 Z", .1], ["M298 176 L318 360 L222 268 Z", .05], ["M126 360 L222 268 L318 360 Z", .13], ["M146 176 L186 156 L338 156 L298 176 Z", .02]],
+      spec: [["M298 176 L338 156 L354 336 L318 360 Z", .5]],
+      lines: ["M146 176 L222 268 L298 176", "M126 360 L222 268 L318 360", "M298 176 L318 360"],
+      rim: "M126 360 L146 176 L186 156",
+      extra: '<path d="M214 156 C214 84 290 84 290 156" fill="none" stroke="rgb(255 255 255 / .3)" stroke-width="4"/><path d="M186 176 C186 98 258 98 258 176" fill="none" stroke="rgb(255 255 255 / .8)" stroke-width="5" stroke-linecap="round"/><rect x="152" y="196" width="30" height="40" rx="5" fill="rgb(255 255 255 / .12)" stroke="rgb(255 255 255 / .5)" transform="rotate(-10 167 216)"/>',
+      box: [126, 156, 228, 204], hot: [262, 232], ray: [-20, 250, 132, 300], fan: { o: [352, 300], a: 14, s: 22, len: 140, w: 30 }
+    };
+    // healthcare: a heart cut in facets
+    (function () {
+      const A = [220, 180], L = [190, 140], LL = [140, 130], L2 = [100, 160], L3 = [95, 210], L4 = [130, 270], B = [220, 350], R4 = [310, 270], R3 = [345, 210], R2 = [340, 160], RR = [300, 130], R = [250, 140], C = [220, 240], CL = [175, 190], CR = [270, 190];
+      const F = [[[A, L, CL], .2], [[L, LL, CL], .24], [[LL, L2, CL], .2], [[L2, L3, CL], .16], [[L3, L4, CL], .12], [[L4, C, CL], .08], [[CL, C, A], .1],
+                 [[A, R, CR], .08], [[R, RR, CR], .05], [[RR, R2, CR], -1], [[R2, R3, CR], -1], [[R3, R4, CR], .04], [[R4, C, CR], .03], [[CR, C, A], .06], [[L4, B, C], .1], [[B, R4, C], .03]];
+      o.healthcare = { t: "translate(220 240) scale(1.1) translate(-220 -240)", body: [P([A, L, LL, L2, L3, L4, B, R4, R3, R2, RR, R])],
+        shade: F.filter((f) => f[1] > 0).map((f) => [P(f[0]), f[1]]), spec: F.filter((f) => f[1] < 0).map((f) => [P(f[0]), .55]), lines: F.map((f) => P(f[0])),
+        rim: "M" + [L4, L3, L2, LL, L, A].map((p) => p.join(" ")).join(" L"), box: [95, 130, 250, 220], hot: CR, ray: [-30, 120, 104, 176], fan: { o: [342, 222], a: 18, s: 22, len: 140, w: 28 } };
+    })();
+    return o;
+  })();
+  const FAN = ["var(--s7)", "var(--s6)", "var(--s1)", "var(--s3)", "var(--s4)"];
+  function drawObj(svg) {
+    const k = svg.dataset.obj, d = OBJ[k]; if (!d) return;
+    const id = (n) => "hx-" + k + "-" + n, deg = Math.PI / 180;
+    let seed = k.length * 97 + 13; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    // the parted light: five bands from one point, fading as they go
+    let beam = "";
+    if (d.fan) {
+      const f = d.fan, dir = (a) => [Math.cos(a * deg), Math.sin(a * deg)], nrm = dir(f.a + 90);
+      FAN.forEach((c, i) => {
+        const a0 = f.a - f.s / 2 + i * f.s / 5, a1 = a0 + f.s / 5, b0 = -f.w / 2 + i * f.w / 5, b1 = b0 + f.w / 5;
+        const p = [[f.o[0] + nrm[0] * b0, f.o[1] + nrm[1] * b0], [f.o[0] + nrm[0] * b1, f.o[1] + nrm[1] * b1]];
+        const q = [[p[1][0] + dir(a1)[0] * f.len, p[1][1] + dir(a1)[1] * f.len], [p[0][0] + dir(a0)[0] * f.len, p[0][1] + dir(a0)[1] * f.len]];
+        beam += '<path d="M' + [p[0], p[1], q[0], q[1]].map((x) => x[0].toFixed(1) + " " + x[1].toFixed(1)).join(" L") + ' Z" fill="' + c + '" fill-opacity=".62"/>';
+      });
+      const c0 = dir(f.a - f.s * .12), c1 = dir(f.a + f.s * .12);
+      beam += '<path d="M' + f.o[0] + " " + f.o[1] + " L" + (f.o[0] + c1[0] * f.len * .8).toFixed(1) + " " + (f.o[1] + c1[1] * f.len * .8).toFixed(1) + " L" + (f.o[0] + c0[0] * f.len * .8).toFixed(1) + " " + (f.o[1] + c0[1] * f.len * .8).toFixed(1) + ' Z" fill="#fff" fill-opacity=".45"/>';
+      beam = '<g class="beam" mask="url(#' + id("fade") + ')" filter="url(#' + id("soft") + ')">' + beam + "</g>";
+    }
+    // fine grain inside the glass, thicker where the light comes in
+    let grain = "";
+    const [bx, by, bw, bh] = d.box;
+    for (let i = 0; i < 520; i++) {
+      const x = bx + rnd() * bw, y = by + rnd() * bh, lit = 1 - (x - bx) / bw * .7;
+      grain += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (0.4 + rnd() * 1.1).toFixed(2) + '" fill-opacity="' + ((0.12 + rnd() * 0.5) * lit).toFixed(2) + '"/>';
+    }
+    const f = d.fan || { o: [0, 0], len: 1 };
+    const ray = d.ray ? '<line x1="' + d.ray[0] + '" y1="' + d.ray[1] + '" x2="' + d.ray[2] + '" y2="' + d.ray[3] + '" stroke="url(#' + id("ray") + ')" stroke-width="6" filter="url(#' + id("soft") + ')"/><line x1="' + d.ray[0] + '" y1="' + d.ray[1] + '" x2="' + d.ray[2] + '" y2="' + d.ray[3] + '" stroke="url(#' + id("ray") + ')" stroke-width="1.4"/>' : "";
+    svg.setAttribute("viewBox", "0 0 440 440");
+    svg.innerHTML = '<defs>' +
+      '<linearGradient id="' + id("glass") + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".55" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient>' +
+      '<linearGradient id="' + id("spec") + '" x1="0" y1="0" x2="1" y2="1">' + RUN + "</linearGradient>" +
+      (d.ray ? '<linearGradient id="' + id("ray") + '" gradientUnits="userSpaceOnUse" x1="' + d.ray[0] + '" y1="' + d.ray[1] + '" x2="' + d.ray[2] + '" y2="' + d.ray[3] + '"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".95"/></linearGradient>' : "") +
+      '<radialGradient id="' + id("fadeg") + '" gradientUnits="userSpaceOnUse" cx="' + f.o[0] + '" cy="' + f.o[1] + '" r="' + f.len + '"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
+      '<mask id="' + id("fade") + '" maskUnits="userSpaceOnUse" x="-600" y="-600" width="1600" height="1600"><rect x="-600" y="-600" width="1600" height="1600" fill="url(#' + id("fadeg") + ')"/></mask>' +
+      '<filter id="' + id("soft") + '" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter>' +
+      '<filter id="' + id("glow") + '" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>' +
+      '<clipPath id="' + id("clip") + '">' + d.body.map((b) => '<path d="' + b + '"/>').join("") + "</clipPath></defs>" +
+      ray +
+      '<g transform="' + d.t + '">' + beam + '<g class="bob">' +
+        d.body.map((b) => '<path d="' + b + '" fill="url(#' + id("glass") + ')" stroke="rgb(255 255 255 / .55)" stroke-width="1.2" stroke-linejoin="round"/>').join("") +
+        '<g clip-path="url(#' + id("clip") + ')">' +
+          d.shade.map((s) => '<path d="' + s[0] + '" fill="#fff" fill-opacity="' + s[1] + '"/>').join("") +
+          d.spec.map((s) => '<path d="' + s[0] + '" fill="url(#' + id("spec") + ')" fill-opacity="' + s[1] + '" style="mix-blend-mode:screen"/>').join("") +
+          '<g fill="#fff">' + grain + "</g>" +
+        "</g>" +
+        '<g fill="none" stroke="rgb(255 255 255 / .22)" stroke-width="1" stroke-linejoin="round">' + d.lines.map((l) => '<path d="' + l + '"/>').join("") + "</g>" +
+        (d.extra || "") +
+        '<path d="' + d.rim + '" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" filter="url(#' + id("glow") + ')"/>' +
+        '<path d="' + d.rim + '" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round"/>' +
+        '<circle class="hot-ring" cx="' + d.hot[0] + '" cy="' + d.hot[1] + '" r="5"/><circle class="hot hx-hot" cx="' + d.hot[0] + '" cy="' + d.hot[1] + '" r="3.4"/>' +
+      "</g></g>";
+  }
+  $$(".hx-obj").forEach(drawObj);
+
+  const scene = $(".hx-scene"), slides = $$(".hx-slide"), htabs = $$(".hx-tab"), lead = $(".hx-lead");
+  let hi = Math.max(0, slides.findIndex((s) => s.classList.contains("on"))), ht0 = performance.now(), paused = false, swT = 0;
+  const HD = 8000;
+  function showHero(i) {
+    hi = i; ht0 = performance.now();
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    htabs.forEach((t, k) => { t.setAttribute("aria-selected", k === i); t.lastChild.style.transform = "scaleX(0)"; t.dataset.p = 0; });
+    scene.classList.add("switching"); clearTimeout(swT); swT = setTimeout(() => scene.classList.remove("switching"), 650);
+  }
+  htabs.forEach((t, i) => t.addEventListener("click", () => showHero(i)));
+  scene.addEventListener("pointerenter", () => { paused = true; });
+  scene.addEventListener("pointerleave", () => { paused = false; });
+  // Spotter's note is pinned to the object with a dotted thread
+  function pin() {
+    const s = slides[hi], hot = $(".hx-hot", s), card = $(".hx-insight", s); if (!hot || !card) return;
+    const r = scene.getBoundingClientRect(), h = hot.getBoundingClientRect(), c = card.getBoundingClientRect();
+    const x0 = h.left + h.width / 2 - r.left, y0 = h.top + h.height / 2 - r.top;
+    const side = c.left - r.left > x0 + 24, x1 = side ? c.left - r.left : c.left + c.width / 2 - r.left, y1 = side ? c.top + c.height / 2 - r.top : c.top - r.top;
+    $("path", lead).setAttribute("d", "M" + x0.toFixed(1) + " " + y0.toFixed(1) + " L" + x1.toFixed(1) + " " + y1.toFixed(1));
+    const dot = $("circle", lead); dot.setAttribute("cx", x1.toFixed(1)); dot.setAttribute("cy", y1.toFixed(1));
+  }
   (function tick(now) {
     requestAnimationFrame(tick);
-    if (paused || document.hidden) { ht0 = now - parseFloat(dots[hi].dataset.p || 0) * HD; return; }
-    const p = Math.min((now - ht0) / HD, 1); dots[hi].firstChild.style.transform = "scaleX(" + p + ")"; dots[hi].dataset.p = p;
-    if (p >= 1) { dots[hi].dataset.p = 0; showHero((hi + 1) % slides.length); }
+    pin();
+    const t = htabs[hi];
+    if (paused || document.hidden) { ht0 = now - parseFloat(t.dataset.p || 0) * HD; return; }
+    const p = Math.min((now - ht0) / HD, 1); t.lastChild.style.transform = "scaleX(" + p + ")"; t.dataset.p = p;
+    if (p >= 1) showHero((hi + 1) % slides.length);
   })(performance.now());
-  if (!reduce) hero.addEventListener("pointermove", (e) => {
-    const r = hero.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
-    $$(".hx-slide.on [data-z]").forEach((el) => { const z = +el.dataset.z; el.style.transform = "translate3d(" + (-px * z).toFixed(1) + "px," + (-py * z * 0.6).toFixed(1) + "px,0)"; });
+  if (!reduce) $("#hero").addEventListener("pointermove", (e) => {
+    const r = scene.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+    $$("[data-z]", slides[hi]).forEach((el) => { const z = +el.dataset.z; el.style.translate = (-px * z).toFixed(1) + "px " + (-py * z * 0.6).toFixed(1) + "px"; });
   });
 
   /* ---------- trusted by: the wordmarks drift past ---------- */

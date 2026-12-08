@@ -50,9 +50,9 @@
   --pz-spring: cubic-bezier(.3, 1.16, .4, 1);
 
   /* the Prism gradient: the language's one colour */
-  --pz-p1: #a97bff; --pz-p2: #6f87ff; --pz-p3: #3fc8e4; --pz-p4: #4fd070; --pz-p5: #f0c93c; --pz-p6: #ff9655; --pz-p7: #ff6f73;
+  --pz-p1: #8a6cff; --pz-p2: #5f74ff; --pz-p3: #3f8fff; --pz-p4: #2fc2e0; --pz-p5: #9fd8f5; --pz-p6: #a98aff; --pz-p7: #e57ab8;
   /* softened for type and lines on a light page: lavender, slate blue, teal, sage, khaki, clay, dusty rose */
-  --s1: #9a84cf; --s2: #7a8bd2; --s3: #4fa6b6; --s4: #6fa97a; --s5: #b59f4c; --s6: #c88660; --s7: #c8747f;
+  --s1: #8f80cf; --s2: #7484d2; --s3: #5b8fd0; --s4: #4fa6bf; --s5: #8fb6cc; --s6: #9c8ad2; --s7: #c07fa6;
   --pz-run: linear-gradient(90deg, var(--s1), var(--s2), var(--s3), var(--s4), var(--s5), var(--s6), var(--s7));
   --pz-run-loop: linear-gradient(90deg, var(--s1), var(--s2), var(--s3), var(--s4), var(--s5), var(--s6), var(--s7), var(--s1));
   --pz-ai: linear-gradient(90deg,
@@ -124,7 +124,7 @@ html[data-theme="dark"] {
   --pz-fill: rgb(255 255 255 / .05);
   --pz-fill-2: rgb(255 255 255 / .08);
   --pz-fill-3: rgb(255 255 255 / .12);
-  --s1: #c9b8f0; --s2: #b0bdf2; --s3: #a6dbe6; --s4: #b5e0bd; --s5: #eadcae; --s6: #f2c4a8; --s7: #f2b1b8;
+  --s1: #c4b6f2; --s2: #b1b9f4; --s3: #a9c6f4; --s4: #a6e0ee; --s5: #e2f1fa; --s6: #d0c2f5; --s7: #eebcdb;
   --pz-ai: linear-gradient(90deg,
     color-mix(in srgb, var(--pz-p1) 30%, #1a1a1c), color-mix(in srgb, var(--pz-p2) 30%, #1a1a1c), color-mix(in srgb, var(--pz-p3) 30%, #1a1a1c),
     color-mix(in srgb, var(--pz-p4) 30%, #1a1a1c), color-mix(in srgb, var(--pz-p5) 30%, #1a1a1c), color-mix(in srgb, var(--pz-p6) 30%, #1a1a1c),
@@ -527,3 +527,9 @@ html[data-theme="dark"] .x-toast { background: rgb(28 28 30 / .78); box-shadow: 
 [data-ds="prism"][data-look="expressive"] { --s1: var(--px-s1); --s2: var(--px-s2); --s3: var(--px-s3); --s4: var(--px-s4); --s5: var(--px-s5); --s6: var(--px-s6); --s7: var(--px-s7); }
 [data-ds="prism"] .look-switch .seg-item { flex: 0 0 auto; width: 176px; }
 [data-ds="prism"] .look-switch .seg-hl { width: 176px !important; }
+
+/* The Prism gradient for these pages: the light a prism parts, kept to its cool, narrow arc
+   (violet, indigo, azure, cyan, ice, lilac, orchid) so it reads as light through glass, never as a rainbow. */
+html[data-ds="prism"][data-theme="dark"] {
+  --pz-p1: #a48bff; --pz-p2: #7c8cff; --pz-p3: #5aa8ff; --pz-p4: #5fd8f0; --pz-p5: #d6f1ff; --pz-p6: #c3a6ff; --pz-p7: #f29ad0;
+}

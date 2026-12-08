@@ -18,95 +18,52 @@
 </head>
 <body data-page="home" data-scene="home">
 <div class="site">
-  <!-- announcement: two notices that take turns -->
-  <div class="announce" id="announce">
-    <button class="btn btn-tertiary btn-s btn-icon" type="button" data-ann="-1" aria-label="Previous">‹</button>
-    <div class="ann-stage">
-      <div class="ann on"><span class="tag">WEBINAR</span><span class="hide-xs">From Backlog to Breakthrough: WEX’s Journey to Embedded AI Insights | Dec 9</span><a href="#">Register Now <i data-icon="arrow"></i></a></div>
-      <div class="ann"><span class="tag">EBOOK</span><span class="hide-xs">Be ahead of what's next for data and AI in 2027 with these top trends</span><a href="#">Download Now <i data-icon="arrow"></i></a></div>
-    </div>
-    <button class="btn btn-tertiary btn-s btn-icon" type="button" data-ann="1" aria-label="Next">›</button>
-  </div>
   <header class="topbar" id="topbar"></header>
 
   <main>
-    <!-- ============================== hero: two slides, copy left, asset right ============================== -->
+    <!-- ============================== hero: copy left, an industry scene right ============================== -->
     <section class="hero-x" id="hero">
+      <div class="hx-glow" aria-hidden="true"></div>
       <div class="wrap">
-        <div class="hx-stage">
-          <!-- slide 1 -->
-          <div class="hx-slide on" data-slide="0">
-            <div class="hx-copy">
-              <h1 class="display">Governed AI for Analytics,<br><span class="spectrum-text">Everywhere Work Happens.</span></h1>
-              <p class="lede">Unified platform to power trusted insights across analytics, applications, and workflows.</p>
-              <div class="hx-cta"><a class="btn btn-primary btn-l" href="#demo">Request a demo</a></div>
-            </div>
-            <div class="hx-art art-1" data-depth>
-              <!-- desktop: a Liveboard in smoked glass -->
-              <div class="dev desk glass dense" data-z="10">
-                <div class="dev-bar"><span class="dots"><i></i><i></i><i></i></span><span class="dev-pill w1"></span><span class="dev-pill w2"></span><span class="dev-ai"><i data-icon="gem"></i></span></div>
-                <div class="dev-body">
-                  <div class="dev-side"><i></i><i></i><i></i><i></i><i></i></div>
-                  <div class="dev-main">
-                    <div class="dev-row">
-                      <div class="dtile"><span class="tl"></span><b>71.84%</b><span class="delta up">vs last period</span><svg class="t-area" data-area="22,26,24,30,28,34,31,38,36,44,40,47,52"></svg></div>
-                      <div class="dtile"><span class="tl"></span><b>13.05%</b><span class="delta down">vs last period</span><svg class="t-area grey" data-area="40,36,38,33,35,30,32,28,30,26,27,24,25"></svg></div>
-                    </div>
-                    <div class="dev-row">
-                      <div class="dtile"><span class="tl"></span><svg class="donut" viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9" class="d-bg"/><circle cx="21" cy="21" r="15.9" class="d-lead" stroke-dasharray="58 42" stroke-dashoffset="25"/><circle cx="21" cy="21" r="15.9" class="d-2" stroke-dasharray="24 76" stroke-dashoffset="67"/></svg></div>
-                      <div class="dtile"><span class="tl"></span><svg class="t-bars" data-bars="40,62,48,80,56,92,70"></svg></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <!-- phone: Spotter -->
-              <div class="dev phone glass" data-z="26">
-                <div class="ph-notch"></div>
-                <div class="ph-head"><i data-icon="gem"></i><b>Spotter</b></div>
-                <div class="ph-q"><span></span></div>
-                <div class="ph-a"><i data-icon="gem" class="gem"></i><span class="l1"></span><span class="l2"></span></div>
-                <svg class="ph-bars" data-bars="34,46,28,58,40,72,52,88" data-lead="7"></svg>
-                <div class="ph-prompt"><span></span><span class="send"><i data-icon="up"></i></span></div>
-              </div>
-              <span class="glint g1"></span><span class="glint g2"></span>
-            </div>
+        <div class="hx-grid">
+          <div class="hx-copy">
+            <h1 class="display">The <span class="hx-accent">AI Platform</span><br>for your<br>business data.</h1>
+            <p class="lede">Make better decisions, deliver AI-powered product experiences, and build agents that turn knowledge into action.</p>
+            <div class="hx-cta"><a class="btn btn-secondary btn-l" href="#demo">Request a demo <i data-icon="arrow"></i></a><a class="btn btn-primary btn-l" href="#trial">Free trial <i data-icon="arrow"></i></a></div>
           </div>
-
-          <!-- slide 2 -->
-          <div class="hx-slide" data-slide="1">
-            <div class="hx-copy">
-              <h1 class="display"><span class="spectrum-text">#1 Embedded</span><br>AI Analytics Platform</h1>
-              <p class="lede">Turn any app into an intelligent, agent-powered experience with just a few lines of code.</p>
-              <div class="hx-cta"><a class="btn btn-primary btn-l" href="#">Learn More</a></div>
-            </div>
-            <div class="hx-art art-2" data-depth>
-              <div class="dev desk wide glass dense" data-z="10">
-                <div class="dev-bar"><span class="brand-x">P H A R M A S P O T</span><span class="dev-pill w1"></span><span class="dev-pill w3"></span></div>
-                <div class="dev-main pad">
-                  <div class="kpi4">
-                    <div class="dtile sm"><span class="tl"></span><svg class="t-area" data-area="30,32,29,35,33,38,36,40"></svg></div>
-                    <div class="dtile sm"><span class="tl"></span><svg class="t-area grey" data-area="20,24,22,27,25,30,26,31"></svg></div>
-                    <div class="dtile sm"><span class="tl"></span><svg class="t-area grey" data-area="35,31,33,30,32,28,29,27"></svg></div>
-                    <div class="dtile sm"><span class="tl"></span><svg class="t-area grey" data-area="18,22,26,24,28,30,33,36"></svg></div>
-                  </div>
-                  <div class="dtile map"><span class="tl"></span><svg class="hexmap" id="hexmap"></svg></div>
-                </div>
-              </div>
-              <div class="dev ask glass" data-z="28">
-                <span class="brand-x">P H A R M A S P O T</span>
-                <b class="ask-t">Ask Data</b>
-                <span class="ask-l"></span><span class="ask-l s"></span>
-                <div class="ask-chips"><span></span><span></span><span></span></div>
-                <div class="ph-prompt"><span class="x-avt"></span><span></span><span class="send"><i data-icon="up"></i></span></div>
-              </div>
-              <a class="nucleus glass" href="#" data-z="18">
-                <svg class="burst" viewBox="0 0 80 80" aria-hidden="true" id="burst"></svg>
-                <span><b>ThoughtSpot Named a Leader in the 2026 Nucleus Research Embedded Analytics Technology Value Matrix</b><em>Download the Report →</em></span>
-              </a>
-            </div>
+          <div class="hx-scene">
+            <svg class="hx-lead" aria-hidden="true"><path d=""/><circle r="3.5"/></svg>
+          <div class="hx-slide" data-ind="finance" role="tabpanel" aria-label="Finance">
+            <svg class="hx-obj" data-obj="finance" data-z="14" aria-hidden="true"></svg>
+            <div class="hx-insight glass" data-z="26"><span class="hx-src"><i data-icon="gem"></i>Spotter</span><b>Card fraud trending up in APAC</b><span>Tighten rules before the weekend surge.</span></div>
+            <div class="hx-claim" data-z="20"><b>Stop fraud sooner.</b><span>Better decisions</span></div>
+          </div>
+          <div class="hx-slide on" data-ind="aerospace" role="tabpanel" aria-label="Aerospace">
+            <svg class="hx-obj" data-obj="aerospace" data-z="14" aria-hidden="true"></svg>
+            <div class="hx-insight glass" data-z="26"><span class="hx-src"><i data-icon="gem"></i>Spotter</span><b>Turbopump vibration trending up</b><span>Inspect before Thursday’s launch.</span></div>
+            <div class="hx-claim" data-z="20"><b>Launch on time.</b><span>Better decisions</span></div>
+          </div>
+          <div class="hx-slide" data-ind="gaming" role="tabpanel" aria-label="Gaming">
+            <svg class="hx-obj" data-obj="gaming" data-z="14" aria-hidden="true"></svg>
+            <div class="hx-insight glass" data-z="26"><span class="hx-src"><i data-icon="gem"></i>Spotter</span><b>Day-7 retention dipping at level 12</b><span>Rebalance the boss before Friday’s patch.</span></div>
+            <div class="hx-claim" data-z="20"><b>Keep players playing.</b><span>Better decisions</span></div>
+          </div>
+          <div class="hx-slide" data-ind="retail" role="tabpanel" aria-label="Retail">
+            <svg class="hx-obj" data-obj="retail" data-z="14" aria-hidden="true"></svg>
+            <div class="hx-insight glass" data-z="26"><span class="hx-src"><i data-icon="gem"></i>Spotter</span><b>Winter jackets selling out in the Northeast</b><span>Move stock before the cold snap.</span></div>
+            <div class="hx-claim" data-z="20"><b>Stock what sells.</b><span>Better decisions</span></div>
+          </div>
+          <div class="hx-slide" data-ind="healthcare" role="tabpanel" aria-label="Healthcare">
+            <svg class="hx-obj" data-obj="healthcare" data-z="14" aria-hidden="true"></svg>
+            <div class="hx-insight glass" data-z="26"><span class="hx-src"><i data-icon="gem"></i>Spotter</span><b>ER wait times rising after 6 pm</b><span>Add an evening triage shift this week.</span></div>
+            <div class="hx-claim" data-z="20"><b>Care without the wait.</b><span>Better decisions</span></div>
+          </div>
           </div>
         </div>
-        <div class="hx-dots" role="tablist" aria-label="Hero slides"><button class="hx-dot" aria-selected="true" aria-label="Slide 1"><i></i></button><button class="hx-dot" aria-selected="false" aria-label="Slide 2"><i></i></button></div>
+        <div class="hx-foot">
+          <div class="hx-tabs" role="tablist" aria-label="Industries"><button class="hx-tab" type="button" role="tab" aria-selected="false" data-i="0">Finance<i></i></button><button class="hx-tab" type="button" role="tab" aria-selected="true" data-i="1">Aerospace<i></i></button><button class="hx-tab" type="button" role="tab" aria-selected="false" data-i="2">Gaming<i></i></button><button class="hx-tab" type="button" role="tab" aria-selected="false" data-i="3">Retail<i></i></button><button class="hx-tab" type="button" role="tab" aria-selected="false" data-i="4">Healthcare<i></i></button></div>
+          <span class="hx-note">Sample insights, for illustration</span>
+        </div>
       </div>
     </section>
 

@@ -96,7 +96,7 @@
     "Contact Us": "users", "Support Center": "shield", "Press Releases": "doc", "In the News": "doc", "Blog": "doc" };
   // the site's own menus, word for word
   const NAV = [
-    { label: "Agents", key: "agents", href: "agents.html", cols: [
+    { label: "BI Agents", key: "agents", href: "agents.html", cols: [
       { items: ["AgentSpot", "Spotter: AI Analyst", "SpotterModel", "SpotterViz", "SpotterCode"] },
       { h: "Top AI Resources", watch: true, items: ["AI-Assisted Coding with SpotterCode", "Automated Semantic Modeling with ThoughtSpot", "Data to Dashboards Instantly with SpotterViz"] }
     ], feature: ["Your Guide for Agentic Analytics", "Read analyst insights on how to use AI across the data-to-insights workflow.", "Download now"] },
@@ -110,18 +110,12 @@
       { h: "Industry", items: ["Financial Services", "Retail & CPG", "Healthcare & Life Science", "Technology & Software", "Supply Chain", "Media & Telecom"] },
       { h: "Size", items: ["Startup", "Enterprise"] }
     ], feature: ["Escaping the Analytics Ownership Trap", "See how EverHealth’s Sr. Director of Product stopped owning analytics infrastructure to get his roadmap back, and how you can too.", "Watch now"] },
-    { label: "Customers", key: "customers" },
-    { label: "Pricing", key: "pricing", href: "pricing.html" },
     { label: "Resources", key: "resources", cols: [
       { h: "Read", items: ["Data Trends Blog", "Analyst Reports", "Case Studies", "Ebooks", "Compare"] },
       { h: "Learn", items: ["Glossary", "Product Videos", "Webinars", "Documentation", "ThoughtSpot University"] },
       { h: "Connect", items: ["Community", "Developer", "Events", "The Data & AI Chief"] }
     ], feature: ["The Top 10 Data and AI Trends to Act on in 2027", "In this report, four industry experts share what's coming in data and AI: from trust and token cost to how your whole team can work with shared agents. It's the cheat sheet you'll want before your next planning meeting.", "Read"] },
-    { label: "Company", key: "company", cols: [
-      { h: "About Us", items: ["Meet the Team", "Careers", "Trust Center"] },
-      { h: "Help", items: ["Contact Us", "Support Center"] },
-      { h: "Announcements", items: ["Press Releases", "In the News", "Blog"] }
-    ] }
+    { label: "Pricing", key: "pricing", href: "pricing.html" }
   ];
   const hrefOf = (t) => /Spotter|AgentSpot|BI Agents/.test(t) && !/Coding|Modeling|Dashboards Instantly/.test(t) ? "agents.html" : "#";
   function navHTML(page) {
@@ -138,8 +132,6 @@
       '<a class="brand" href="index.html" aria-label="ThoughtSpot logo">' + TS.mark() + "ThoughtSpot</a>" +
       '<nav class="nav-links" aria-label="Main">' + links + "</nav>" +
       '<div class="nav-right">' +
-        '<div class="nav-item lang"><button class="btn btn-tertiary btn-m btn-icon" type="button" aria-label="Choose language">' + TS.icon("globe") + '</button><div class="mm mm-sm" role="menu"><a class="mm-item" href="#"><b>English</b></a><a class="mm-item" href="#"><b>Deutsch</b></a><a class="mm-item" href="#"><b>日本語</b></a><a class="mm-item" href="#"><b>French</b></a></div></div>' +
-        '<button class="btn btn-tertiary btn-m btn-icon" type="button" aria-label="Search">' + TS.icon("search") + "</button>" +
         '<a class="btn btn-secondary btn-m hide-sm" href="#demo">Get Demo</a>' +
         '<a class="btn btn-primary btn-m" href="#trial">Free Trial</a>' +
         '<button class="btn btn-tertiary btn-m btn-icon burger" type="button" aria-label="Toggle" aria-expanded="false">' + TS.icon("menu") + "</button>" +
@@ -471,9 +463,9 @@
     let W = 0, H = 0, dpr = 1, raf = 0, last = 0, t = 0, energy = 0, en = 0;
     const ptr = { x: 0.5, y: 0.4, sx: 0.5, sy: 0.4 };
     const hasFilter = "filter" in ctx;
-    // spectrum, red at the edge to violet beyond it
-    const SPEC_L = ["#e88a8f", "#f0a66e", "#e9cf6a", "#8fcf8f", "#6fc3d6", "#8b9cf0", "#b294f2"];
-    const SPEC_D = ["#ff7a80", "#ff9a5a", "#f2d052", "#5fd47a", "#4fd0ea", "#7d92ff", "#b38aff"];
+    // the prism's light: orchid at the edge, through ice and cyan, to violet beyond it (never a rainbow)
+    const SPEC_L = ["#d99cc4", "#b9a3ee", "#cfe3f2", "#7fc7dc", "#7ea6e8", "#8f95ec", "#a68ef0"];
+    const SPEC_D = ["#f29ad0", "#c3a6ff", "#d6f1ff", "#5fd8f0", "#5aa8ff", "#7c8cff", "#a48bff"];
 
     /* Formations, in units of the window's height from a corner.
        Home: a large one rising from the bottom right and a smaller one hanging from the top left.
