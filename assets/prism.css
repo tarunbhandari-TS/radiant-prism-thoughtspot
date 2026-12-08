@@ -50,9 +50,9 @@
   --pz-spring: cubic-bezier(.3, 1.16, .4, 1);
 
   /* the Prism gradient: the language's one colour */
-  --pz-p1: #8a6cff; --pz-p2: #5f74ff; --pz-p3: #3f8fff; --pz-p4: #2fc2e0; --pz-p5: #9fd8f5; --pz-p6: #a98aff; --pz-p7: #e57ab8;
+  --pz-p1: #8a6cff; --pz-p2: #2fc2e0; --pz-p3: #d9b93a; --pz-p4: #a98aff; --pz-p5: #3fbf82; --pz-p6: #3f8fff; --pz-p7: #e57ab8;
   /* softened for type and lines on a light page: lavender, slate blue, teal, sage, khaki, clay, dusty rose */
-  --s1: #8f80cf; --s2: #7484d2; --s3: #5b8fd0; --s4: #4fa6bf; --s5: #8fb6cc; --s6: #9c8ad2; --s7: #c07fa6;
+  --s1: #8f80cf; --s2: #4fa6bf; --s3: #b8a35a; --s4: #9c8ad2; --s5: #5fae88; --s6: #5b8fd0; --s7: #c07fa6;
   --pz-run: linear-gradient(90deg, var(--s1), var(--s2), var(--s3), var(--s4), var(--s5), var(--s6), var(--s7));
   --pz-run-loop: linear-gradient(90deg, var(--s1), var(--s2), var(--s3), var(--s4), var(--s5), var(--s6), var(--s7), var(--s1));
   --pz-ai: linear-gradient(90deg,
@@ -124,7 +124,7 @@ html[data-theme="dark"] {
   --pz-fill: rgb(255 255 255 / .05);
   --pz-fill-2: rgb(255 255 255 / .08);
   --pz-fill-3: rgb(255 255 255 / .12);
-  --s1: #c4b6f2; --s2: #b1b9f4; --s3: #a9c6f4; --s4: #a6e0ee; --s5: #e2f1fa; --s6: #d0c2f5; --s7: #eebcdb;
+  --s1: #c4b6f2; --s2: #a6e0ee; --s3: #f2e6b4; --s4: #d0c2f5; --s5: #b4ead0; --s6: #aac4f4; --s7: #eebcdb;
   --pz-ai: linear-gradient(90deg,
     color-mix(in srgb, var(--pz-p1) 30%, #1a1a1c), color-mix(in srgb, var(--pz-p2) 30%, #1a1a1c), color-mix(in srgb, var(--pz-p3) 30%, #1a1a1c),
     color-mix(in srgb, var(--pz-p4) 30%, #1a1a1c), color-mix(in srgb, var(--pz-p5) 30%, #1a1a1c), color-mix(in srgb, var(--pz-p6) 30%, #1a1a1c),
@@ -528,8 +528,34 @@ html[data-theme="dark"] .x-toast { background: rgb(28 28 30 / .78); box-shadow: 
 [data-ds="prism"] .look-switch .seg-item { flex: 0 0 auto; width: 176px; }
 [data-ds="prism"] .look-switch .seg-hl { width: 176px !important; }
 
-/* The Prism gradient for these pages: the light a prism parts, kept to its cool, narrow arc
-   (violet, indigo, azure, cyan, ice, lilac, orchid) so it reads as light through glass, never as a rainbow. */
+/* The Prism gradient for these pages: holographic light. A milky lavender pearl crossed by vivid
+   streaks (electric cyan, magenta-pink, warm gold, mint, periwinkle) around a white-hot core. The hues
+   are shown at full strength and in an order that jumps across the wheel, as holographic foil does:
+   violet, cyan, gold, magenta, mint, periwinkle, rose. Never the rainbow's VIBGYOR. */
 html[data-ds="prism"][data-theme="dark"] {
-  --pz-p1: #a48bff; --pz-p2: #7c8cff; --pz-p3: #5aa8ff; --pz-p4: #5fd8f0; --pz-p5: #d6f1ff; --pz-p6: #c3a6ff; --pz-p7: #f29ad0;
+  --pz-p1: #a77dff; --pz-p2: #3ee0ff; --pz-p3: #ffd36b; --pz-p4: #ff6ad5; --pz-p5: #6ff2c2; --pz-p6: #7c92ff; --pz-p7: #ffa3c7;
+  --s1: var(--pz-p1); --s2: var(--pz-p2); --s3: var(--pz-p3); --s4: var(--pz-p4); --s5: var(--pz-p5); --s6: var(--pz-p6); --s7: var(--pz-p7);
+  --pz-run: linear-gradient(90deg, var(--s1), var(--s2), var(--s3), var(--s4), var(--s5), var(--s6), var(--s7));
+  --pz-run-loop: linear-gradient(90deg, var(--s1), var(--s2), var(--s3), var(--s4), var(--s5), var(--s6), var(--s7), var(--s1));
+  --pearl: #e9e2ff;
+}
+/* gradient text: light curling through a stone. Pools of the Prism's hues drift over a moving run,
+   each on its own path, so the colour swirls instead of sliding in straight bands. */
+[data-ds="prism"] .spectrum-text, [data-ds="prism"] .hx-accent {
+  background-image:
+    radial-gradient(38% 90% at 50% 50%, var(--s2), transparent 70%),
+    radial-gradient(34% 110% at 50% 50%, var(--s4), transparent 70%),
+    radial-gradient(30% 90% at 50% 50%, var(--s3), transparent 70%),
+    radial-gradient(36% 100% at 50% 50%, var(--s5), transparent 70%),
+    radial-gradient(14% 60% at 50% 50%, #fff, transparent 70%),
+    linear-gradient(100deg, var(--s1), var(--s6), var(--s7), var(--s1));
+  background-size: 220% 240%, 260% 220%, 240% 260%, 220% 220%, 300% 200%, 200% 100%;
+  background-repeat: repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  animation: tx-swirl 18s ease-in-out infinite alternate;
+}
+@keyframes tx-swirl {
+  0%   { background-position: 0% 0%, 100% 100%, 30% 80%, 80% 10%, 0% 50%, 0% 0; }
+  50%  { background-position: 60% 80%, 30% 20%, 90% 10%, 10% 90%, 70% 30%, -100% 0; }
+  100% { background-position: 100% 20%, 0% 60%, 10% 100%, 60% 40%, 140% 60%, -200% 0; }
 }

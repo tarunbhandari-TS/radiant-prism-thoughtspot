@@ -463,9 +463,9 @@
     let W = 0, H = 0, dpr = 1, raf = 0, last = 0, t = 0, energy = 0, en = 0;
     const ptr = { x: 0.5, y: 0.4, sx: 0.5, sy: 0.4 };
     const hasFilter = "filter" in ctx;
-    // the prism's light: orchid at the edge, through ice and cyan, to violet beyond it (never a rainbow)
-    const SPEC_L = ["#d99cc4", "#b9a3ee", "#cfe3f2", "#7fc7dc", "#7ea6e8", "#8f95ec", "#a68ef0"];
-    const SPEC_D = ["#f29ad0", "#c3a6ff", "#d6f1ff", "#5fd8f0", "#5aa8ff", "#7c8cff", "#a48bff"];
+    // the prism's light, in the Prism gradient's own order reversed: never the rainbow's sequence
+    const SPEC_L = ["#d99cc4", "#7ea6e8", "#8fd0ad", "#b9a3ee", "#e6d08a", "#7fc7dc", "#a68ef0"];
+    const SPEC_D = ["#ffa3c7", "#7c92ff", "#6ff2c2", "#ff6ad5", "#ffd36b", "#3ee0ff", "#a77dff"];
 
     /* Formations, in units of the window's height from a corner.
        Home: a large one rising from the bottom right and a smaller one hanging from the top left.

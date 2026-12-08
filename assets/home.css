@@ -20,13 +20,14 @@
 /* ============================== hero: copy left, one industry at a time on the right ============================== */
 .hero-x { position: relative; padding: clamp(36px, 5vw, 72px) 0 28px; overflow: hidden; }
 .hx-glow { position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(70% 60% at 78% 100%, color-mix(in srgb, var(--pz-p2) 20%, transparent), transparent 70%),
-              radial-gradient(40% 40% at 62% 46%, color-mix(in srgb, var(--pz-p4) 7%, transparent), transparent 70%); }
+  background: radial-gradient(34% 40% at 52% 46%, color-mix(in srgb, var(--pearl, #e9e2ff) 9%, transparent), transparent 70%),
+              radial-gradient(60% 55% at 86% 96%, color-mix(in srgb, var(--pz-p1) 22%, transparent), transparent 70%),
+              radial-gradient(40% 40% at 64% 100%, color-mix(in srgb, var(--pz-p4) 12%, transparent), transparent 70%),
+              radial-gradient(30% 30% at 96% 40%, color-mix(in srgb, var(--pz-p2) 9%, transparent), transparent 70%); }
 .hx-grid { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: center; min-height: 540px; }
 .hx-copy { display: grid; gap: 22px; justify-items: start; }
 .hx-copy h1 { font-size: clamp(34px, 3.7vw, 54px); font-weight: 400; letter-spacing: -.03em; line-height: 1.08; }
-.hx-accent { font-family: var(--pz-mono); font-weight: 400; letter-spacing: -.04em;
-  background: var(--pz-run-loop); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: pz-flow 14s linear infinite; }
+.hx-accent { font-family: var(--pz-mono); font-weight: 400; letter-spacing: -.04em; }
 .hx-copy .lede { font-size: 16px; max-width: 440px; }
 .hx-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
 .hx-cta .btn svg { width: 15px; height: 15px; }
@@ -36,10 +37,13 @@
 .hx-slide { position: absolute; inset: 0; pointer-events: none; }
 .hx-slide.on { pointer-events: auto; }
 .hx-obj { position: absolute; left: -2%; top: 50%; width: 62%; aspect-ratio: 1; margin-top: -31%; overflow: visible; }
-.hx-obj .bob { animation: hx-bob 7s ease-in-out infinite; transform-box: fill-box; }
+.hx-obj::before { content: ""; position: absolute; inset: 4%; border-radius: 50%; background: radial-gradient(closest-side, rgb(233 226 255 / .12), transparent); filter: blur(14px); }
+.hx-bob { position: absolute; inset: 0; animation: hx-bob 9s ease-in-out infinite;
+  filter: drop-shadow(0 0 .7px rgb(255 255 255 / .75)) drop-shadow(0 0 18px rgb(200 188 255 / .22)); }
+.hx-tex, .hx-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hx-svg { overflow: visible; }
+.hx-tex { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 @keyframes hx-bob { 50% { transform: translateY(-8px) rotate(-.6deg); } }
-.hx-obj .beam { mix-blend-mode: screen; animation: hx-beam 4.6s ease-in-out infinite; }
-@keyframes hx-beam { 50% { opacity: .72; } }
 .hx-obj .hot { fill: #fff; }
 .hx-obj .hot-ring { fill: none; stroke: #fff; stroke-width: 1; transform-box: fill-box; transform-origin: center; animation: hx-ping 2.4s var(--pz-ease) infinite; }
 @keyframes hx-ping { from { transform: scale(.6); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
@@ -73,7 +77,6 @@
 .hx-tab i { position: absolute; left: 0; right: 0; top: -.5px; height: 2px; border-radius: 2px; background: var(--pz-run); transform-origin: 0 50%; transform: scaleX(0); }
 .hx-tab:hover { color: var(--pz-text-2); }
 .hx-tab[aria-selected="true"] { color: var(--pz-text); }
-.hx-note { font-size: 12px; color: var(--pz-text-4); white-space: nowrap; }
 
 @media (max-width: 960px) {
   .hx-grid { grid-template-columns: 1fr; min-height: 0; }

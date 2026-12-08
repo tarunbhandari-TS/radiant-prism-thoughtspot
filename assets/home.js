@@ -90,8 +90,8 @@ document.addEventListener("ts:ready", function () {
       rim: "M-44 40 C-48 -50 -38 -110 0 -150",
       extra: '<circle cx="0" cy="-48" r="17" fill="rgb(8 10 24 / .55)" stroke="rgb(255 255 255 / .7)" stroke-width="1.4"/><path d="M-10 -56 A12 12 0 0 1 4 -61" stroke="#fff" stroke-opacity=".8" stroke-width="2" fill="none" stroke-linecap="round"/>',
       box: [-90, -150, 180, 254],
-      hot: [34, 3],
-      fan: { o: [0, 104], a: 90, s: 30, len: 250, w: 56 }
+      hot: [34, 3], glints: [[0, -150], [-88, 66], [44, 40]],
+      plume: true
     };
     // finance: three coins of glass, the top one cut like a gem
     (function () {
@@ -110,7 +110,12 @@ document.addEventListener("ts:ready", function () {
           lines.push(P(v));
         }
       });
-      o.finance = { t: "", body, shade, spec, lines, rim: "M" + (220 - rx) + " 198 A" + rx + " " + ry + " 0 0 1 220 160", box: [96, 156, 252, 158], hot: [262, 190],
+      // soft coin edges: the front rim of each coin, a shadow under it, and a ring on the top face
+      const form = cs.map(([cx, cy], n) =>
+        '<path d="M' + (cx - rx) + " " + (cy + t) + " A" + rx + " " + ry + " 0 0 0 " + (cx + rx) + " " + (cy + t) + '" fill="none" stroke="rgb(6 6 24 / .5)" stroke-width="7" filter="url(#hx-finance-glow)"/>' +
+        (n === 2 ? '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="rgb(255 255 255 / .10)" stroke="rgb(255 255 255 / .7)" stroke-width="1.6"/><ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx * .66 + '" ry="' + ry * .66 + '" fill="none" stroke="rgb(255 255 255 / .35)" stroke-width="1.2"/>'
+                 : '<path d="M' + (cx - rx) + " " + cy + " A" + rx + " " + ry + " 0 0 0 " + (cx + rx) + " " + cy + '" fill="none" stroke="rgb(255 255 255 / .6)" stroke-width="1.6"/>')).join("");
+      o.finance = { t: "", body, shade: shade.slice(0, 0), spec, lines: [], form, rim: "M" + (220 - rx) + " 198 A" + rx + " " + ry + " 0 0 1 220 160", box: [96, 156, 252, 158], hot: [262, 190], glints: [[102, 198], [338, 198], [228, 258]],
         ray: [-30, 70, 116, 194], fan: { o: [344, 262], a: 20, s: 24, len: 150, w: 30 } };
     })();
     // gaming: a twenty-sided die
@@ -120,8 +125,8 @@ document.addEventListener("ts:ready", function () {
                  [[H[3], T[2], T[1]], .03], [[H[3], H[4], T[2]], .12], [[H[4], H[5], T[2]], .22], [[H[5], T[0], T[2]], .17]];
       o.gaming = { t: "rotate(-8 220 214)", body: [P(H)], shade: F.filter((f) => f[1] > 0).map((f) => [P(f[0]), f[1]]), spec: F.filter((f) => f[1] < 0).map((f) => [P(f[0]), .6]),
         lines: F.map((f) => P(f[0])), rim: "M" + H[3].join(" ") + " L" + H[4].join(" ") + " L" + H[5].join(" ") + " L" + H[0].join(" "), box: [cx - R, cy - R, 2 * R, 2 * R],
-        extra: '<text x="' + cx + '" y="' + (cy + 12) + '" text-anchor="middle" font-family="Geist Mono, ui-monospace, monospace" font-size="32" fill="#fff" fill-opacity=".6">20</text>',
-        hot: [(H[1][0] + T[1][0] + T[0][0]) / 3, (H[1][1] + T[1][1] + T[0][1]) / 3], ray: [-40, 110, 104, 150], fan: { o: [352, 262], a: 24, s: 24, len: 150, w: 30 } };
+        extra: '<text x="' + cx + '" y="' + (cy + 12) + '" text-anchor="middle" font-family="Geist Mono, ui-monospace, monospace" font-size="34" font-weight="600" fill="#fff" fill-opacity=".95" style="paint-order:stroke" stroke="rgb(10 10 24 / .55)" stroke-width="5">20</text>',
+        glints: [H[0], H[2], H[4]], hot: [(H[1][0] + T[1][0] + T[0][0]) / 3, (H[1][1] + T[1][1] + T[0][1]) / 3], ray: [-40, 110, 104, 150], fan: { o: [352, 262], a: 24, s: 24, len: 150, w: 30 } };
     })();
     // retail: a shopping bag
     o.retail = {
@@ -132,7 +137,7 @@ document.addEventListener("ts:ready", function () {
       lines: ["M146 176 L222 268 L298 176", "M126 360 L222 268 L318 360", "M298 176 L318 360"],
       rim: "M126 360 L146 176 L186 156",
       extra: '<path d="M214 156 C214 84 290 84 290 156" fill="none" stroke="rgb(255 255 255 / .3)" stroke-width="4"/><path d="M186 176 C186 98 258 98 258 176" fill="none" stroke="rgb(255 255 255 / .8)" stroke-width="5" stroke-linecap="round"/><rect x="152" y="196" width="30" height="40" rx="5" fill="rgb(255 255 255 / .12)" stroke="rgb(255 255 255 / .5)" transform="rotate(-10 167 216)"/>',
-      box: [126, 156, 228, 204], hot: [262, 232], ray: [-20, 250, 132, 300], fan: { o: [352, 300], a: 14, s: 22, len: 140, w: 30 }
+      box: [126, 156, 228, 204], hot: [262, 232], glints: [[146, 176], [338, 156], [318, 360]], ray: [-20, 250, 132, 300], fan: { o: [352, 300], a: 14, s: 22, len: 140, w: 30 }
     };
     // healthcare: a heart cut in facets
     (function () {
@@ -141,67 +146,63 @@ document.addEventListener("ts:ready", function () {
                  [[A, R, CR], .08], [[R, RR, CR], .05], [[RR, R2, CR], -1], [[R2, R3, CR], -1], [[R3, R4, CR], .04], [[R4, C, CR], .03], [[CR, C, A], .06], [[L4, B, C], .1], [[B, R4, C], .03]];
       o.healthcare = { t: "translate(220 240) scale(1.1) translate(-220 -240)", body: [P([A, L, LL, L2, L3, L4, B, R4, R3, R2, RR, R])],
         shade: F.filter((f) => f[1] > 0).map((f) => [P(f[0]), f[1]]), spec: F.filter((f) => f[1] < 0).map((f) => [P(f[0]), .55]), lines: F.map((f) => P(f[0])),
-        rim: "M" + [L4, L3, L2, LL, L, A].map((p) => p.join(" ")).join(" L"), box: [95, 130, 250, 220], hot: CR, ray: [-30, 120, 104, 176], fan: { o: [342, 222], a: 18, s: 22, len: 140, w: 28 } };
+        rim: "M" + [L4, L3, L2, LL, L, A].map((p) => p.join(" ")).join(" L"), box: [95, 130, 250, 220], glints: [LL, RR, B], hot: CR, ray: [-30, 120, 104, 176], fan: { o: [342, 222], a: 18, s: 22, len: 140, w: 28 } };
     })();
     return o;
   })();
-  const FAN = ["var(--s7)", "var(--s6)", "var(--s1)", "var(--s3)", "var(--s4)"];
-  function drawObj(svg) {
+  // Each object is a cut stone: the diamond surface (assets/diamond.js) fills its shape, and the
+  // drawing over it gives the form, the bright edge and the glints. No beams: the object itself shines.
+  const texes = [];
+  function drawObj(svg, n) {
     const k = svg.dataset.obj, d = OBJ[k]; if (!d) return;
-    const id = (n) => "hx-" + k + "-" + n, deg = Math.PI / 180;
+    const id = (x) => "hx-" + k + "-" + x;
     let seed = k.length * 97 + 13; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-    // the parted light: five bands from one point, fading as they go
-    let beam = "";
-    if (d.fan) {
-      const f = d.fan, dir = (a) => [Math.cos(a * deg), Math.sin(a * deg)], nrm = dir(f.a + 90);
-      FAN.forEach((c, i) => {
-        const a0 = f.a - f.s / 2 + i * f.s / 5, a1 = a0 + f.s / 5, b0 = -f.w / 2 + i * f.w / 5, b1 = b0 + f.w / 5;
-        const p = [[f.o[0] + nrm[0] * b0, f.o[1] + nrm[1] * b0], [f.o[0] + nrm[0] * b1, f.o[1] + nrm[1] * b1]];
-        const q = [[p[1][0] + dir(a1)[0] * f.len, p[1][1] + dir(a1)[1] * f.len], [p[0][0] + dir(a0)[0] * f.len, p[0][1] + dir(a0)[1] * f.len]];
-        beam += '<path d="M' + [p[0], p[1], q[0], q[1]].map((x) => x[0].toFixed(1) + " " + x[1].toFixed(1)).join(" L") + ' Z" fill="' + c + '" fill-opacity=".62"/>';
-      });
-      const c0 = dir(f.a - f.s * .12), c1 = dir(f.a + f.s * .12);
-      beam += '<path d="M' + f.o[0] + " " + f.o[1] + " L" + (f.o[0] + c1[0] * f.len * .8).toFixed(1) + " " + (f.o[1] + c1[1] * f.len * .8).toFixed(1) + " L" + (f.o[0] + c0[0] * f.len * .8).toFixed(1) + " " + (f.o[1] + c0[1] * f.len * .8).toFixed(1) + ' Z" fill="#fff" fill-opacity=".45"/>';
-      beam = '<g class="beam" mask="url(#' + id("fade") + ')" filter="url(#' + id("soft") + ')">' + beam + "</g>";
-    }
-    // fine grain inside the glass, thicker where the light comes in
-    let grain = "";
-    const [bx, by, bw, bh] = d.box;
-    for (let i = 0; i < 520; i++) {
-      const x = bx + rnd() * bw, y = by + rnd() * bh, lit = 1 - (x - bx) / bw * .7;
-      grain += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (0.4 + rnd() * 1.1).toFixed(2) + '" fill-opacity="' + ((0.12 + rnd() * 0.5) * lit).toFixed(2) + '"/>';
-    }
-    const f = d.fan || { o: [0, 0], len: 1 };
-    const ray = d.ray ? '<line x1="' + d.ray[0] + '" y1="' + d.ray[1] + '" x2="' + d.ray[2] + '" y2="' + d.ray[3] + '" stroke="url(#' + id("ray") + ')" stroke-width="6" filter="url(#' + id("soft") + ')"/><line x1="' + d.ray[0] + '" y1="' + d.ray[1] + '" x2="' + d.ray[2] + '" y2="' + d.ray[3] + '" stroke="url(#' + id("ray") + ')" stroke-width="1.4"/>' : "";
+    const wrap = document.createElement("div"), bob = document.createElement("div"), tex = document.createElement("canvas");
+    wrap.className = "hx-obj"; wrap.dataset.z = svg.dataset.z || 14; bob.className = "hx-bob";
+    tex.className = "hx-tex"; tex.width = tex.height = 512;
+    // the silhouette with its corners melted round (blur, then harden the edge again)
+    const GOO = '<filter id="goo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -7"/><feGaussianBlur stdDeviation=".6"/></filter>';
+    const shape = '<g filter="url(#goo)"><g transform="' + d.t + '" fill="#fff">' + d.body.map((b) => '<path d="' + b + '"/>').join("") + "</g></g>";
+    const mask = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 440"><defs>' + GOO + "</defs>" + shape + "</svg>") + '")';
+    tex.style.webkitMaskImage = mask; tex.style.maskImage = mask;
+    svg.replaceWith(wrap); svg.removeAttribute("data-z"); svg.setAttribute("class", "hx-svg"); bob.append(tex, svg); wrap.append(bob);
+    texes[n] = { ctx: tex.getContext("2d"), seed: n * 0.37 + 0.11 };
+    // the rocket's burn: plain white heat thinning to nothing
+    const plume = d.plume ? '<path d="M-24 102 L24 102 Q42 180 30 252 Q0 280 -30 252 Q-42 180 -24 102 Z" fill="url(#' + id("plume") + ')" filter="url(#' + id("soft") + ')"/><path d="M-11 102 L11 102 Q15 150 0 196 Q-15 150 -11 102 Z" fill="#fff" fill-opacity=".9" filter="url(#' + id("glow") + ')"/>' : "";
     svg.setAttribute("viewBox", "0 0 440 440");
-    svg.innerHTML = '<defs>' +
-      '<linearGradient id="' + id("glass") + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".55" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient>' +
-      '<linearGradient id="' + id("spec") + '" x1="0" y1="0" x2="1" y2="1">' + RUN + "</linearGradient>" +
-      (d.ray ? '<linearGradient id="' + id("ray") + '" gradientUnits="userSpaceOnUse" x1="' + d.ray[0] + '" y1="' + d.ray[1] + '" x2="' + d.ray[2] + '" y2="' + d.ray[3] + '"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".95"/></linearGradient>' : "") +
-      '<radialGradient id="' + id("fadeg") + '" gradientUnits="userSpaceOnUse" cx="' + f.o[0] + '" cy="' + f.o[1] + '" r="' + f.len + '"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
-      '<mask id="' + id("fade") + '" maskUnits="userSpaceOnUse" x="-600" y="-600" width="1600" height="1600"><rect x="-600" y="-600" width="1600" height="1600" fill="url(#' + id("fadeg") + ')"/></mask>' +
-      '<filter id="' + id("soft") + '" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter>' +
-      '<filter id="' + id("glow") + '" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>' +
-      '<clipPath id="' + id("clip") + '">' + d.body.map((b) => '<path d="' + b + '"/>').join("") + "</clipPath></defs>" +
-      ray +
-      '<g transform="' + d.t + '">' + beam + '<g class="bob">' +
-        d.body.map((b) => '<path d="' + b + '" fill="url(#' + id("glass") + ')" stroke="rgb(255 255 255 / .55)" stroke-width="1.2" stroke-linejoin="round"/>').join("") +
-        '<g clip-path="url(#' + id("clip") + ')">' +
-          d.shade.map((s) => '<path d="' + s[0] + '" fill="#fff" fill-opacity="' + s[1] + '"/>').join("") +
-          d.spec.map((s) => '<path d="' + s[0] + '" fill="url(#' + id("spec") + ')" fill-opacity="' + s[1] + '" style="mix-blend-mode:screen"/>').join("") +
-          '<g fill="#fff">' + grain + "</g>" +
+    svg.innerHTML = '<defs>' + GOO.replace('id="goo"', 'id="' + id("goo") + '"') +
+      '<linearGradient id="' + id("glass") + '" gradientUnits="userSpaceOnUse" x1="60" y1="40" x2="380" y2="400"><stop offset="0" stop-color="#fff" stop-opacity=".26"/><stop offset=".5" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>' +
+      '<linearGradient id="' + id("plume") + '" gradientUnits="userSpaceOnUse" x1="0" y1="102" x2="0" y2="270"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".4" stop-color="#e9e2ff" stop-opacity=".35"/><stop offset="1" stop-color="#e9e2ff" stop-opacity="0"/></linearGradient>' +
+      '<filter id="' + id("soft") + '" x="-80%" y="-30%" width="260%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>' +
+      '<filter id="' + id("glow") + '" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.8"/></filter>' +
+      '<filter id="' + id("vol") + '" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>' +
+      '<mask id="' + id("m") + '" maskUnits="userSpaceOnUse" x="-100" y="-100" width="640" height="640">' + shape.replace("url(#goo)", "url(#" + id("goo") + ")") + "</mask></defs>" +
+      '<g transform="' + d.t + '">' + plume + "</g>" +
+      // everything that gives the form sits inside the rounded silhouette, and is soft
+      '<g mask="url(#' + id("m") + ')">' +
+        '<rect x="-100" y="-100" width="640" height="640" fill="url(#' + id("glass") + ')"/>' +
+        '<g transform="' + d.t + '">' +
+          '<g filter="url(#' + id("vol") + ')">' + d.shade.map((s) => '<path d="' + s[0] + '" fill="#fff" fill-opacity="' + (s[1] * 0.7).toFixed(3) + '"/>').join("") + "</g>" +
+          '<g fill="none" stroke="rgb(255 255 255 / .2)" stroke-width="1.4" stroke-linejoin="round" filter="url(#' + id("glow") + ')">' + d.lines.map((l) => '<path d="' + l + '"/>').join("") + "</g>" +
+          (d.form || "") +
+          '<path d="' + d.rim + '" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="7" stroke-linecap="round" filter="url(#' + id("vol") + ')"/>' +
         "</g>" +
-        '<g fill="none" stroke="rgb(255 255 255 / .22)" stroke-width="1" stroke-linejoin="round">' + d.lines.map((l) => '<path d="' + l + '"/>').join("") + "</g>" +
-        (d.extra || "") +
-        '<path d="' + d.rim + '" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" filter="url(#' + id("glow") + ')"/>' +
-        '<path d="' + d.rim + '" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round"/>' +
+      "</g>" +
+      '<g transform="' + d.t + '">' + (d.extra || "") +
         '<circle class="hot-ring" cx="' + d.hot[0] + '" cy="' + d.hot[1] + '" r="5"/><circle class="hot hx-hot" cx="' + d.hot[0] + '" cy="' + d.hot[1] + '" r="3.4"/>' +
-      "</g></g>";
+      "</g>";
   }
-  $$(".hx-obj").forEach(drawObj);
+  let ptrX = 0, ptrY = 0;
+  function paintTex(n, t) {
+    const x = texes[n], Dm = window.Diamond; if (!x || !Dm || !Dm.ok) return;
+    x.ctx.clearRect(0, 0, 512, 512); x.ctx.drawImage(Dm.frame(t, x.seed, ptrX, ptrY), 0, 0, 512, 512);
+  }
+  $$("svg.hx-obj").forEach(drawObj);
+  texes.forEach((_, n) => paintTex(n, 20 + n));
+
 
   const scene = $(".hx-scene"), slides = $$(".hx-slide"), htabs = $$(".hx-tab"), lead = $(".hx-lead");
-  let hi = Math.max(0, slides.findIndex((s) => s.classList.contains("on"))), ht0 = performance.now(), paused = false, swT = 0;
+  let texT = 0, hi = Math.max(0, slides.findIndex((s) => s.classList.contains("on"))), ht0 = performance.now(), paused = false, swT = 0;
   const HD = 8000;
   function showHero(i) {
     hi = i; ht0 = performance.now();
@@ -224,6 +225,7 @@ document.addEventListener("ts:ready", function () {
   (function tick(now) {
     requestAnimationFrame(tick);
     pin();
+    if (!reduce && !document.hidden && now - texT > 32 && scrollY < innerHeight) { texT = now; paintTex(hi, now / 2600); }
     const t = htabs[hi];
     if (paused || document.hidden) { ht0 = now - parseFloat(t.dataset.p || 0) * HD; return; }
     const p = Math.min((now - ht0) / HD, 1); t.lastChild.style.transform = "scaleX(" + p + ")"; t.dataset.p = p;
@@ -231,6 +233,7 @@ document.addEventListener("ts:ready", function () {
   })(performance.now());
   if (!reduce) $("#hero").addEventListener("pointermove", (e) => {
     const r = scene.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+    ptrX = px; ptrY = -py;
     $$("[data-z]", slides[hi]).forEach((el) => { const z = +el.dataset.z; el.style.translate = (-px * z).toFixed(1) + "px " + (-py * z * 0.6).toFixed(1) + "px"; });
   });
 
