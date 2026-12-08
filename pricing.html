@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ThoughtSpot Plans and Pricing</title>
+  <script>
+    (function () { var s = {}; try { s = JSON.parse(localStorage.getItem("ts-prism:v1")) || {}; } catch (e) {}
+      var r = document.documentElement, k = s.look || "expressive"; r.dataset.ds = "prism"; r.dataset.look = k; r.dataset.theme = "dark"; r.dataset.glow = "1"; r.dataset.variant = "1"; r.dataset.rnLook = k; r.dataset.rnTheme = "dark"; })();
+  </script>
+  <link rel="stylesheet" href="assets/radiant/structure.css">
+  <link rel="stylesheet" href="assets/radiant/prism.base.css">
+  <link rel="stylesheet" href="assets/radiant/prism.css">
+  <link rel="stylesheet" href="assets/radiant/prism.x.css">
+  <link rel="stylesheet" href="assets/prism.css">
+  <link rel="stylesheet" href="assets/pages.css">
+  <link rel="stylesheet" href="assets/home.css">
+  <style>
+    .rating { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-top: 22px; font-size: 13.5px; color: var(--pz-text-2); }
+    .rating b { color: var(--pz-text); font-weight: 600; }
+    .stars { display: inline-flex; gap: 2px; }
+    .stars svg { width: 14px; height: 14px; fill: var(--pz-ink); stroke: none; }
+    .g2 { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--pz-ink); color: var(--pz-on-ink); font-size: 10px; font-weight: 700; }
+    .tq { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; padding: clamp(28px, 4vw, 52px); min-height: 340px; }
+    .tq-stage { display: grid; }
+    .tq-slide { grid-area: 1 / 1; opacity: 0; transform: translateY(10px); transition: opacity .6s var(--pz-ease), transform .8s var(--pz-spring); pointer-events: none; display: grid; gap: 24px; align-content: start; }
+    .tq-slide.on { opacity: 1; transform: none; pointer-events: auto; }
+    .tq-dots { display: flex; gap: 6px; }
+    .tq-dot { width: 26px; height: 6px; border-radius: 999px; background: var(--pz-fill-3); transition: width .5s var(--pz-spring), background-color .3s; }
+    .tq-dot[aria-selected="true"] { width: 46px; background: var(--pz-ink); }
+    @media (max-width: 680px) { .tq { grid-template-columns: 1fr; } }
+    .col-pick { position: relative; overflow: hidden; isolation: isolate; border-radius: 12px; padding: 6px 10px; transition: background-color .3s; }
+    .col-pick:hover { background: var(--pz-fill); }
+    .col.on .col-pick { background: var(--pz-ink); color: var(--pz-on-ink); }
+    .cmp-head .col a { font-family: var(--pz-mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--pz-text-3); }
+    .cmp-title { padding: 18px 24px 4px; display: grid; gap: 4px; }
+    .cmp-title b { font-size: 18px; font-weight: 500; }
+    .cmp-title span { color: var(--pz-text-2); font-size: 14px; }
+    .cmp[data-pick] .cmp-row .cell:not(.on) { opacity: .45; }
+    .plan-card .price .amt.word { font-size: 40px; }
+    .plan-card .price .per.long { font-size: 14px; color: var(--pz-text-2); max-width: 30ch; }
+    .choose { margin-top: 40px; text-align: center; }
+    .compare-link { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; font-size: 14px; margin-top: 28px; }
+    .compare-link svg { width: 14px; height: 14px; }
+    .why .glyph { margin-bottom: 4px; }
+  </style>
+</head>
+<body data-page="pricing" data-scene="page">
+<div class="site">
+  <header class="topbar" id="topbar"></header>
+
+  <main>
+    <section class="hero" style="padding-bottom:0">
+      <div class="wrap">
+        <h1 class="display" data-reveal>ThoughtSpot Plans and Pricing</h1>
+        <p class="lede" data-reveal style="--d:.05s;margin-top:18px"><span class="spectrum-text">Data to Decisions, Powered by Agents</span></p>
+
+        <div class="price-controls" data-reveal style="--d:.1s">
+          <div class="seg seg-l" id="product-seg">
+            <button class="seg-item" data-value="analytics" aria-selected="true">ThoughtSpot Analytics</button>
+            <button class="seg-item" data-value="embedded" aria-selected="false">ThoughtSpot Embedded</button>
+          </div>
+          <div class="rating"><b>ThoughtSpot Agentic Analytics Platform</b><span class="stars" id="stars"></span>334 reviews on <span class="g2" aria-label="G2">G2</span></div>
+          <div class="price-sub">
+            <span class="tg-row"><span class="tg-label is-on">User</span><label class="tg" id="usage-tg"><span class="tg-track" role="switch" aria-checked="false" tabindex="0"><span class="tg-thumb"></span></span></label><span class="tg-label">Usage</span></span>
+            <span class="llm-note"><i data-icon="gem"></i>Unlimited LLM tokens included.
+              <span class="info" tabindex="0" aria-label="About LLM tokens">i<span class="x-tip">ThoughtSpot does not meter or charge for LLM tokens. Platform use is governed by your subscription. If you use your own LLM provider, that provider’s fees may apply.</span></span>
+            </span>
+          </div>
+        </div>
+        <div class="choose mono" data-reveal>Choose your plan →</div>
+      </div>
+    </section>
+
+    <section style="padding-bottom:24px">
+      <div class="wrap">
+        <div class="plans" id="plans" style="margin-top:20px"></div>
+        <div style="text-align:center"><a class="compare-link" href="#compare">Compare full features and plans <i data-icon="arrow"></i></a></div>
+      </div>
+    </section>
+
+    <!-- ============================== compare ============================== -->
+    <section class="section" id="compare" style="padding-top:72px">
+      <div class="wrap">
+        <div class="glass cmp" id="cmp" data-reveal></div>
+        <p class="faint" style="font-size:13px;margin-top:16px;max-width:760px">"ThoughtSpot does not meter or charge for LLM tokens. Platform use is governed by your subscription (e.g., queries/users). If you use your own LLM provider, that provider’s fees may apply."</p>
+      </div>
+    </section>
+
+    <!-- ============================== why ============================== -->
+    <section class="section" style="padding-top:0">
+      <div class="wrap">
+        <div class="section-head" data-reveal><h2 class="display">Why ThoughtSpot?</h2></div>
+        <div class="grid-3 why">
+          <div class="glass card" data-reveal><div class="glyph" data-glyph="eye"></div><h3>One view. Real-time clarity. Smarter decisions.</h3><p>Unify all your data and surface insights instantly, wherever business happens. ThoughtSpot connects insights seamlessly across every workflow, making your data instantly accessible and actionable, whether it lives in Snowflake, Databricks, or anywhere else</p></div>
+          <div class="glass card" data-reveal style="--d:.06s"><div class="glyph" data-glyph="bolt"></div><h3>Built for the AI era.</h3><p>ThoughtSpot lets anyone build intelligent, interactive apps that surface insights, automate decisions, and personalize the way work gets done. From KPI tracking to real-time alerts and guided workflows--all integrated directly into your daily tools.</p></div>
+          <div class="glass card foil-card" data-reveal style="--d:.12s"><div class="glyph" data-glyph="gem"></div><h3>AI at the Core.</h3><p>Meet Spotter, your always-on AI Analyst. Fully integrated and transparent—not bolted on—Spotter learns, adapts, and proactively guides you, turning every interaction into smarter outcomes.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="wrap">
+        <div class="glass tq" data-reveal id="tq">
+          <div class="tq-stage">
+            <div class="tq-slide on"><p class="quote">“People are more able to look at patterns, rather than just repeating the same analysis. now time can be spent on what we can do for the market with this information, rather than waiting for the data to come through.”</p><div class="person"><span class="x-av">PC</span><span><b>Patrick Callinan</b><span>Director of Insights and Data Science · CarTrawler</span></span></div><a class="btn btn-secondary btn-m" href="#" style="justify-self:start">Read CarTrawler’s story</a></div>
+            <div class="tq-slide"><p class="quote">“Data is only as good as what you make of it. We wanted to leverage its infinite potential as a growth driver by ensuring all stakeholders could maximize its decision-making potential.”</p><div class="person"><span class="x-av">IB</span><span><b>Ian Bass</b><span>Head of Data Analytics · Austin Capital Bank</span></span></div><a class="btn btn-secondary btn-m" href="#" style="justify-self:start">Read Austin Capital Bank’s story</a></div>
+            <div class="tq-slide"><p class="quote">“Sales is using a new Liveboard that lets them track expected performance after they onboard a new account. They can insert that prediction onto their sales platform.”</p><div class="person"><span class="x-av">EM</span><span><b>Elisa Morariu</b><span>Data Analytics Manager · OrderPay</span></span></div><a class="btn btn-secondary btn-m" href="#" style="justify-self:start">Read OrderPay’s story</a></div>
+            <div class="tq-slide"><p class="quote">“I was sharing some data internally and our CEO wanted to see the data compared to last year. So, I just typed into the search bar and a visualization appeared. She said, ‘Oh my gosh—this is great!!’”</p><div class="person"><span class="x-av">KB</span><span><b>Kelly Burdine</b><span>Head of Data Science and Analytics · Wellthy</span></span></div></div>
+          </div>
+          <div class="tq-dots" role="tablist"><button class="tq-dot" aria-label="Quote 1" aria-selected="true"></button><button class="tq-dot" aria-label="Quote 2" aria-selected="false"></button><button class="tq-dot" aria-label="Quote 3" aria-selected="false"></button><button class="tq-dot" aria-label="Quote 4" aria-selected="false"></button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="footer"></footer>
+</div>
+
+<script src="assets/radiant/rn.js"></script>
+<script src="assets/radiant/light.js"></script>
+<script src="assets/prism.js"></script>
+<script src="assets/visuals.js"></script>
+<script>
+document.addEventListener("ts:ready", function () {
+  const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
+  $("#stars").innerHTML = Array(5).fill('<svg viewBox="0 0 24 24"><path d="m12 2.5 2.9 6.1 6.6.8-4.9 4.5 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6-4.9-4.5 6.6-.8Z"/></svg>').join("");
+
+  /* ---------- the plans, word for word from thoughtspot.com/pricing ---------- */
+  const PER = "per user / per month (billed annually)";
+  const PLANS = {
+    analytics: [
+      { id: "essentials", name: "Essentials", who: "For small teams to find and share insights with AI analytics",
+        user: { amt: 25, per: PER, feats: ["Dynamic interactive dashboards", "Actionable insights", "From 5 to 50 users", "Up to 25M rows of data"] },
+        usage: { amt: 25, per: PER, feats: ["Dynamic interactive dashboards", "Actionable insights", "From 5 to 50 users", "Up to 25M rows of data"] },
+        ctas: [["btn-primary", "Try for free"], ["btn-secondary", "Buy now →"]] },
+      { id: "pro", name: "Pro", who: "Trusted AI analytics for growing businesses looking to drive rapid decisions and growth.",
+        user: { amt: 50, per: PER, feats: ["AI-powered dashboards and automated insights", "Natural-language search and data exploration)", "Spotter AI Agents (25 queries/month per user)", "Up to 1000 users and 250M rows of data"] },
+        usage: { amt: 0.10, dec: 2, per: "Per credit", feats: ["AI-powered dashboards and automated insights", "Natural-language search and data exploration", "Spotter AI Agents with Unlimited LLM tokens", "Analyst Studio for advanced analytics", "Up to 1000 users and 250M rows of data"] },
+        ctas: [["btn-primary", "Try for free"], ["btn-secondary", "Buy now →"]] },
+      { id: "enterprise", name: "Enterprise", who: "Trusted AI analytics for every team, with enterprise governance and unmatched capabilities",
+        user: { text: "Custom pricing tailored to your teams, data, and deployment needs.", feats: ["AI-powered dashboards and automated insights", "Natural-language search and data exploration", "Spotter AI Agents (25 queries/month per user)", "Unlimited users and data"] },
+        usage: { text: "Custom pricing tailored to your teams, data, and deployment needs.", feats: ["AI-powered dashboards and automated insights", "Natural-language search and data exploration", "Spotter AI Agents with Unlimited LLM tokens", "Analyst Studio for advanced analytics", "Unlimited users and data"] },
+        ctas: [["btn-primary", "Talk to Sales"]] }
+    ],
+    embedded: [
+      { id: "developer", name: "Developer", who: "For individuals and small developer teams to embed AI and analytics into apps quickly",
+        user: { word: "Free", per: "for 1 year", feats: ["Dynamic embeddable AI, dashboards and visualizations", "Industry leading API & SDK", "Up to 10 Users", "Up to 25M Rows of data"] },
+        usage: { word: "Free", per: "for 1 year", feats: ["Dynamic embeddable AI, dashboards and visualizations", "Industry leading API & SDK", "Up to 10 Users", "Up to 25M Rows of data"] },
+        ctas: [["btn-primary", "Try for free"]] },
+      { id: "enterprise", name: "Enterprise", who: "Build or embed agentic AI analytics for multi-tenant, large scale applications",
+        user: { text: "Flexible pricing models aligned with your use case & GTM requirements", feats: ["Dynamic embeddable AI, dashboards and visualization", "Industry leading API & SDK", "Natural language search and data exploration", "Predictable cost per user /customer"] },
+        usage: { text: "Flexible pricing models aligned with your use case & GTM requirements.", feats: ["Dynamic embeddable AI dashboards and visualizations", "Natural-language search and data exploration", "Spotter AI Agents with Unlimited LLM tokens", "Analyst Studio for advanced analytics", "Industry leading API & SDK"] },
+        ctas: [["btn-primary", "Talk to Sales"]] }
+    ]
+  };
+  /* ---------- the comparison, row labels as the site has them (Y included, - not, a add-on) ---------- */
+  const CMP = {
+    analytics: { cols: ["Essentials", "Pro", "Enterprise"], ids: ["essentials", "pro", "enterprise"], cta: ["Try free", "Try free", "Contact us"], groups: [
+      ["Agents at the Core", [["AI agents for analytics", "-YY"], ["Conversational analytics agent", "-YY"], ["Data modeling agent", "-YY"], ["Dashboard and visualization agent", "-YY"], ["Coding agent", "--Y"], ["Semantic layer built for agents", "YYY"], ["MCP Connectors for full business context", "-YY"], ["AI enabled highlights and summaries", "-YY"], ["Automated change analysis", "-YY"], ["Flexible LLM selection", "--Y"], ["AI-suggested questions and recommendations", "YYY"]]],
+      ["Platform Capabilities", [["Dynamic, interactive dashboards", "YYY"], ["Drilldowns with no pre-defined drillpath", "YYY"], ["Automated KPI monitoring, anomaly detection & alerts", "YYY"], ["Mobile for iOS and Android", "YYY"], ["Live pre-built data connections - Snowflake, Databricks, Redshift...", "YYY"], ["Row level security, data encryption and data isolation", "YYY"], ["Personalized and actionable insights", "YYY"], ["Natural language search", "YYY"], ["System reporting & modeling", "YYY"], ["Single sign-on via SAML, OAuth, and OIDC", "-YY"], ["Custom domain config", "--Y"], ["Enterprise Support - 1 hr SLA", "--Y"], ["Unlimited users", "--Y"], ["Unlimited data", "--Y"], ["Unlimited permission groups", "--Y"], ["Unlimited LLM tokens", "-YY"], ["Multi Tenant by Organization", "--Y"], ["Advanced data encryption", "--Y"], ["VPN & VPC", "--Y"]]],
+      ["Add-ons", [["Embedded for internal enterprise applications (API & SDK)", "--a"], ["Model Context Protocol (MCP) Server", "--a"], ["Data prep, mashups, and modeling (Analyst Studio)", "aaa"], ["Advanced analysis with SQL, R, and Python (Analyst Studio)", "aaa"], ["In-memory data cache (Analyst Studio or Spotcache)", "aaa"], ["Unlimited Spotter", "-aa"]]]
+    ] },
+    embedded: { cols: ["Developer", "Enterprise"], ids: ["developer", "enterprise"], cta: ["Try free", "Contact us"], groups: [
+      ["AI at the Core", [["Conversational analytics agent", "Ya"], ["Data modeling agent", "Ya"], ["Dashboard and visualization agent", "Ya"], ["Coding agent", "Ya"], ["Semantic layer built for agents", "Y-"], ["MCP Connectors for full business context", "Ya"], ["AI enabled highlights and summaries", "Y-"], ["Automated change analysis", "Y-"], ["Let AI suggest questions to ask", "Y-"], ["Flexible LLM selection", "--"]]],
+      ["Platform Capabilities", [["Dynamic, interactive Embedded dashboards, charts, table, search", "Y-"], ["Drilldowns with no pre-defined drillpath", "YY"], ["Automated KPI monitoring, anomaly detection & alerts", "YY"], ["Mobile for iOS and Android", "YY"], ["Live pre-built data connections - Snowflake, Databricks, Redshift...", "YY"], ["Row level security, data encryption and data isolation", "YY"], ["Natural language search", "YY"], ["Personalized and actionable insights", "YY"], ["Embed data with REST-based API", "YY"], ["Visual Embed SDK", "YY"], ["Embed data with REST-based API", "YY"], ["Custom styles, themes and actions", "YY"], ["System reporting & modeling", "-Y"], ["Embedded Single sign-on via SAML, OAuth, and OIDC", "-Y"], ["Custom company URL", "-Y"], ["Enterprise Support - 1 hr SLA", "-Y"], ["Unlimited users", "-Y"], ["Unlimited data", "-Y"], ["Unlimited permission groups", "-Y"], ["Multi Tenant by Organization", "-Y"], ["Advanced data encryption", "-Y"]]],
+      ["Add-ons", [["Data prep, mashups, and modeling (Analyst Studio)", "-a"], ["Advanced analysis with SQL, R, and Python (Analyst Studio)", "-a"], ["In-memory data cache (Analyst Studio or Spotcache)", "-a"], ["Model Context Protocol (MCP) Server", "-a"], ["Unlimited LLM tokens", "-a"]]]
+    ] }
+  };
+
+  const state = { product: "analytics", usage: false, pick: "pro" };
+  const plansEl = $("#plans"), cmpEl = $("#cmp");
+
+  function renderPlans() {
+    const list = PLANS[state.product], mode = state.usage ? "usage" : "user";
+    plansEl.className = "plans" + (list.length === 2 ? " two" : "");
+    plansEl.innerHTML = list.map((p, i) => {
+      const m = p[mode];
+      let price;
+      if (m.text) price = '<div class="price"><span class="from">&nbsp;</span><span class="per long">' + m.text + "</span></div>";
+      else if (m.word) price = '<div class="price"><span class="from">&nbsp;</span><span class="amt word">' + m.word + '</span><span class="per">' + m.per + "</span></div>";
+      else price = '<div class="price"><span class="from">Starting as low as</span><span class="amt">$<span data-amt="' + m.amt + '" data-dec="' + (m.dec || 0) + '">' + (m.dec ? m.amt.toFixed(m.dec) : m.amt) + '</span></span><span class="per">' + m.per + "</span></div>";
+      return '<article class="glass plan-card' + (p.id === state.pick ? " is-pick" : "") + '" data-id="' + p.id + '" tabindex="0" style="animation:pz-arrive .7s var(--pz-spring) ' + (i * 0.06) + 's both">' +
+        '<div class="plan-top"><h3>' + p.name + "</h3></div>" +
+        '<p class="who">' + p.who + "</p>" + price +
+        '<ul class="feat">' + m.feats.map((f) => "<li>" + TS.icon("check") + "<span>" + f.replace(/&/g, "&amp;") + "</span></li>").join("") + "</ul>" +
+        '<div class="ctas">' + p.ctas.map((c) => '<a class="btn btn-l ' + c[0] + '" href="#">' + c[1] + "</a>").join("") + "</div></article>";
+    }).join("");
+  }
+  function animatePrices(prev) {
+    $$("[data-amt]", plansEl).forEach((el) => {
+      const id = el.closest(".plan-card").dataset.id, to = parseFloat(el.dataset.amt), dec = +el.dataset.dec;
+      if (prev[id] != null && prev[id] !== to) { el.dataset.now = prev[id]; TS.count(el, to, { dec, dur: 700 }); }
+    });
+  }
+  const current = () => { const o = {}; $$("[data-amt]", plansEl).forEach((el) => { o[el.closest(".plan-card").dataset.id] = parseFloat(el.dataset.amt); }); return o; };
+
+  function renderCmp() {
+    const c = CMP[state.product], pickIdx = c.ids.indexOf(state.pick);
+    cmpEl.style.setProperty("--cols", c.cols.length);
+    cmpEl.dataset.pick = pickIdx;
+    const cell = (v, i) => '<span class="cell' + (i === pickIdx ? " on" : "") + '">' + (v === "Y" ? TS.icon("check") : v === "a" ? '<span class="tag">add-on</span>' : '<span class="no" aria-label="Not included"></span>') + "</span>";
+    cmpEl.innerHTML = '<div class="cmp-title"><b>Data Pricing: ' + (state.usage ? "Usage" : "User") + "</b><span>Get search &amp; AI-driven insights on your company data</span></div>" +
+      '<div class="cmp-head" style="--cols:' + c.cols.length + '"><span></span>' + c.cols.map((n, i) => '<span class="col' + (i === pickIdx ? " on" : "") + '"><button class="col-pick" data-id="' + c.ids[i] + '">' + n + '</button><a href="#">' + c.cta[i] + "</a></span>").join("") + "</div>" +
+      c.groups.map((g) => '<div class="cmp-group"><button class="cmp-ghead" aria-expanded="true">' + g[0] + '<span class="fq-plus"></span></button><div class="cmp-rows"><div>' +
+        g[1].map((r) => '<div class="cmp-row"><span>' + r[0].replace(/&/g, "&amp;") + "</span>" + [...r[1]].map(cell).join("") + "</div>").join("") + "</div></div></div>").join("");
+  }
+  function pick(id) {
+    state.pick = id;
+    $$(".plan-card", plansEl).forEach((c) => c.classList.toggle("is-pick", c.dataset.id === id));
+    const i = CMP[state.product].ids.indexOf(id);
+    cmpEl.dataset.pick = i;
+    $$(".cmp-head .col", cmpEl).forEach((x, k) => x.classList.toggle("on", k === i));
+    $$(".cmp-row", cmpEl).forEach((r) => $$(".cell", r).forEach((x, k) => x.classList.toggle("on", k === i)));
+  }
+  plansEl.addEventListener("click", (e) => { if (e.target.closest(".btn")) return; const c = e.target.closest(".plan-card"); if (c) pick(c.dataset.id); });
+  plansEl.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { const c = e.target.closest(".plan-card"); if (c) { e.preventDefault(); pick(c.dataset.id); } } });
+  cmpEl.addEventListener("click", (e) => {
+    const b = e.target.closest(".col-pick"); if (b) { pick(b.dataset.id); return; }
+    const h = e.target.closest(".cmp-ghead"); if (h) { const g = h.closest(".cmp-group"); g.classList.toggle("closed"); h.setAttribute("aria-expanded", !g.classList.contains("closed")); }
+  });
+  $("#product-seg").addEventListener("change", (e) => {
+    state.product = e.detail; state.pick = e.detail === "analytics" ? "pro" : "developer";
+    plansEl.classList.add("swap", "out");
+    setTimeout(() => { renderPlans(); renderCmp(); plansEl.classList.remove("out"); }, 220);
+  });
+  $("#usage-tg").addEventListener("change", (e) => {
+    const prev = current();
+    state.usage = e.detail;
+    renderPlans(); renderCmp();
+    $$(".plan-card", plansEl).forEach((c) => { c.style.animation = "none"; });
+    animatePrices(prev);
+  });
+
+  /* ---------- testimonials ---------- */
+  const dots = $$(".tq-dot"), slides = $$(".tq-slide");
+  let ti = 0;
+  const showQ = (i) => { ti = i; dots.forEach((d, k) => d.setAttribute("aria-selected", k === i)); slides.forEach((s, k) => s.classList.toggle("on", k === i)); };
+  dots.forEach((d, i) => d.addEventListener("click", () => showQ(i)));
+  setInterval(() => { if (!document.hidden) showQ((ti + 1) % slides.length); }, 7000);
+
+  renderPlans();
+  renderCmp();
+});
+</script>
+</body>
+</html>

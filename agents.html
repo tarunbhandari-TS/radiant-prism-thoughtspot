@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BI Agents: AI Agents for Models, Answers and Dashboards</title>
+  <script>
+    (function () { var s = {}; try { s = JSON.parse(localStorage.getItem("ts-prism:v1")) || {}; } catch (e) {}
+      var r = document.documentElement, k = s.look || "expressive"; r.dataset.ds = "prism"; r.dataset.look = k; r.dataset.theme = "dark"; r.dataset.glow = "1"; r.dataset.variant = "1"; r.dataset.rnLook = k; r.dataset.rnTheme = "dark"; })();
+  </script>
+  <link rel="stylesheet" href="assets/radiant/structure.css">
+  <link rel="stylesheet" href="assets/radiant/prism.base.css">
+  <link rel="stylesheet" href="assets/radiant/prism.css">
+  <link rel="stylesheet" href="assets/radiant/prism.x.css">
+  <link rel="stylesheet" href="assets/prism.css">
+  <link rel="stylesheet" href="assets/pages.css">
+  <link rel="stylesheet" href="assets/home.css">
+  <style>
+    /* the relay: four agents, one line of light running through them */
+    .relay { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 64px auto 0; max-width: 980px; }
+    .relay::before { content: ""; position: absolute; left: 12%; right: 12%; top: 44px; height: 1px; background: var(--pz-line-2); }
+    .relay .beam { position: absolute; left: 12%; top: 41px; width: 90px; height: 7px; border-radius: 999px; background: var(--pz-run); filter: blur(3px); opacity: .9; animation: relay 4.8s cubic-bezier(.6,0,.4,1) infinite; }
+    @keyframes relay { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: .9; } 92% { opacity: .9; } 100% { transform: translateX(calc(min(980px, 100vw) * .76 - 90px)); opacity: 0; } }
+    .relay-node { position: relative; display: grid; justify-items: center; gap: 10px; text-align: center; }
+    .relay-node .gem-tile { width: 88px; height: 88px; border-radius: 26px; display: grid; place-items: center; transition: background .5s, color .5s, box-shadow .5s, transform .6s var(--pz-spring); }
+    .relay-node .gem-tile svg { width: 30px; height: 30px; }
+    .relay-node b { font-size: 16px; font-weight: 600; }
+    .relay-node .mono { font-size: 11px; }
+    .relay-node.on .gem-tile { background: var(--pz-stone); color: var(--pz-stone-ink); box-shadow: var(--pz-stone-in), var(--pz-stone-rim); transform: translateY(-4px); }
+    @media (max-width: 760px) { .relay { grid-template-columns: 1fr 1fr; row-gap: 28px; } .relay::before, .relay .beam { display: none; } }
+    .t-grid { columns: 3 300px; column-gap: 16px; }
+    .t-grid .card { break-inside: avoid; margin-bottom: 16px; display: grid; gap: 20px; }
+    .t-grid .quote { font-size: 19px; }
+    a.more { display: inline-flex; gap: 6px; align-items: center; font-size: 13.5px; font-weight: 600; }
+    a.more svg { width: 14px; height: 14px; }
+    .q-item .st { min-width: 34px; justify-content: flex-end; }
+    .q-item .st .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pz-fill-3); }
+    .q-item .st .gem { width: 15px; height: 15px; }
+    .icon-ok { width: 30px; height: 30px; padding: 0 !important; margin: 0 !important; }
+    .icon-ok svg { width: 14px; height: 14px; }
+    .example { display: grid; gap: 6px; padding: 14px 16px; border-radius: 14px; background: var(--pz-fill); font-size: 14.5px; color: var(--pz-text-2); }
+    .example b { color: var(--pz-text); font-weight: 500; }
+    .chk { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 999px; background: var(--pz-fill); min-width: 160px; }
+    .chk svg { width: 14px; height: 14px; color: var(--pz-text-4); flex: none; }
+    .chk .ln { flex: 1; display: block; }
+    .chk.ok svg { color: var(--good); }
+    .chk.ok .ln { background: rgb(var(--pz-k) / .24); }
+    .res-rows .ln { display: inline-block; }
+    .section-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 32px; }
+  </style>
+</head>
+<body data-page="agents" data-scene="page">
+<div class="site">
+  <header class="topbar" id="topbar"></header>
+
+  <main>
+    <!-- ============================== hero ============================== -->
+    <section class="hero agents-hero" style="padding-top:24px">
+      <div class="wrap">
+        <nav class="x-crumbs mono" aria-label="Breadcrumb" style="justify-content:center;padding-bottom:40px"><a href="index.html">Home</a><span>/</span><a href="#">Product</a><span>/</span><span style="color:var(--pz-text)">BI Agents</span></nav>
+        <h1 class="display" data-reveal>Put an Agent on Every Step from <span class="spectrum-text">Data to Decision</span></h1>
+        <p class="lede" data-reveal style="--d:.08s">BI Agents build your models, answer questions, create Liveboards, and write embed code, all on the definitions your team governs.</p>
+        <div class="hero-ctas" data-reveal style="--d:.14s">
+          <a class="btn btn-primary btn-l" href="#">Request a demo</a>
+          <a class="btn btn-secondary btn-l" href="#">Start a free trial</a>
+        </div>
+        <div class="relay" id="relay" data-reveal style="--d:.2s">
+          <span class="beam"></span>
+          <div class="relay-node"><span class="gem-tile glass dense"><i data-icon="model"></i></span><span class="mono">01</span><b>SpotterModel</b></div>
+          <div class="relay-node"><span class="gem-tile glass dense"><i data-icon="board"></i></span><span class="mono">02</span><b>SpotterViz</b></div>
+          <div class="relay-node"><span class="gem-tile glass dense"><i data-icon="gem"></i></span><span class="mono">03</span><b>Spotter</b></div>
+          <div class="relay-node"><span class="gem-tile glass dense"><i data-icon="code"></i></span><span class="mono">04</span><b>SpotterCode</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="trusted">
+      <div class="wrap">
+        <div class="mono" data-reveal>Trusted by the World's Leading Enterprises</div>
+        <div class="marquee logos-mq" data-reveal style="margin-top:24px"><div class="marquee-track" id="logo-track"></div></div>
+      </div>
+    </section>
+
+    <!-- ============================== the backlog ============================== -->
+    <section class="section">
+      <div class="wrap backlog">
+        <div class="section-head" style="margin:0" data-reveal>
+          <h2 class="display">Clear the backlog. Keep the sign-off.</h2>
+          <p class="lede">Every question your business asks waits on a model, a dashboard, or code your data team builds first. ThoughtSpot's BI agents take the first pass on the definitions you govern, and your team approves the result.</p>
+        </div>
+        <!-- asset: the backlog, worked through by the agents; you approve each one -->
+        <div class="glass queue" data-reveal style="--d:.08s" id="queue">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:2px 4px 8px"><span class="ln lw30"></span><span class="ln lw10"></span></div>
+          <div class="q-item" data-agent="model"><span class="ictile"><i data-icon="model"></i></span><span>Model pipeline coverage by region and segment.</span><span class="st"><span class="dot"></span></span></div>
+          <div class="q-item" data-agent="board"><span class="ictile"><i data-icon="board"></i></span><span>Build a weekly churn Liveboard for customer success.</span><span class="st"><span class="dot"></span></span></div>
+          <div class="q-item" data-agent="gem"><span class="ictile"><i data-icon="gem"></i></span><span>Which regions missed plan last quarter, and why?</span><span class="st"><span class="dot"></span></span></div>
+          <div class="q-item" data-agent="code"><span class="ictile"><i data-icon="code"></i></span><span>Embed Spotter in our customer portal, styled to our theme.</span><span class="st"><span class="dot"></span></span></div>
+        </div>
+      </div>
+      <div class="wrap stats">
+        <div class="glass stat" data-reveal><div class="big"><span data-count="5">0</span>x Leader</div><p>Gartner® Magic Quadrant™ for Analytics and Business Intelligence Platforms</p></div>
+        <div class="glass stat" data-reveal style="--d:.06s"><div class="big">#<span data-count="1">0</span></div><p>In Conversational Analytics, Gartner Critical Capabilities</p></div>
+        <div class="glass stat" data-reveal style="--d:.12s"><div class="big"><span data-count="2">0</span>X Leader</div><p>Nucleus Leader in Embedded Analytics</p></div>
+      </div>
+      <div class="wrap"><div class="medals" data-reveal style="margin-top:48px">
+        <div class="medal"><svg class="medal-gem" viewBox="0 0 120 132"></svg><span>2026 Gartner Leader</span></div>
+        <div class="medal"><svg class="medal-gem" viewBox="0 0 120 132"></svg><span>2026 Nucleus Leader</span></div>
+        <div class="medal"><svg class="medal-gem" viewBox="0 0 120 132"></svg><span>G2 Leader</span></div>
+        <div class="medal"><svg class="medal-gem" viewBox="0 0 120 132"></svg><span>G2 Enterprise</span></div>
+        <div class="medal"><svg class="medal-gem" viewBox="0 0 120 132"></svg><span>G2 SMB</span></div>
+      </div></div>
+    </section>
+
+    <!-- ============================== every role ============================== -->
+    <section class="section" style="padding-top:0">
+      <div class="wrap roles-wrap">
+        <div class="section-head center" style="margin-bottom:0" data-reveal>
+          <h2 class="display">Every role gets an agent that does the heavy lifting</h2>
+        </div>
+        <div class="seg seg-l role-tabs" id="role-seg" data-reveal>
+          <button class="seg-item" data-value="0" aria-selected="true">Business user</button>
+          <button class="seg-item" data-value="1" aria-selected="false">Data engineer</button>
+          <button class="seg-item" data-value="2" aria-selected="false">Data analyst</button>
+          <button class="seg-item" data-value="3" aria-selected="false">Developer</button>
+        </div>
+        <div class="glass agent-card" data-reveal>
+          <div class="agent-info swap" id="agent-info"></div>
+          <div class="agent-demo">
+            <form class="prompt" id="agent-prompt" autocomplete="off">
+              <div class="sp-bar"><div class="sp-bar-inner">
+                <textarea class="sp-input" rows="1" aria-label="Example prompt"></textarea>
+                <div class="sp-controls">
+                  <div class="sp-left"><button type="button" class="btn btn-tertiary btn-m btn-icon sp-add" aria-label="Add"><i data-icon="plus"></i></button><button type="button" class="btn btn-tertiary btn-m sp-source"><i data-icon="db"></i><span class="ln" style="width:70px"></span><i data-icon="chev"></i></button></div>
+                  <div class="sp-right"><button type="button" class="btn btn-tertiary btn-m btn-icon sp-mic" aria-label="Dictate"><i data-icon="mic"></i></button><button type="submit" class="btn btn-primary btn-m btn-icon sp-send" aria-label="Send"><i data-icon="up"></i></button></div>
+                </div>
+              </div></div>
+            </form>
+            <div class="result" id="agent-result" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== the pipeline ============================== -->
+    <section class="section" style="padding-top:0">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <h2 class="display">Check every agent's work, from raw tables to answers</h2>
+          <p class="lede">Each agent picks up where the one before it stops, on the same governed definitions and security rules. You see the reasoning at every step, and any change waits for your team's approval.</p>
+        </div>
+        <div class="pipe" data-reveal>
+          <div class="pipe-steps" role="tablist" id="steps">
+            <button class="step-tab" role="tab" aria-selected="true"><span class="n">01</span><span><b>SpotterModel</b></span></button>
+            <button class="step-tab" role="tab" aria-selected="false"><span class="n">02</span><span><b>SpotterViz</b></span></button>
+            <button class="step-tab" role="tab" aria-selected="false"><span class="n">03</span><span><b>Spotter</b></span></button>
+            <button class="step-tab" role="tab" aria-selected="false"><span class="n">04</span><span><b>SpotterCode</b></span></button>
+          </div>
+          <div class="glass pipe-view" id="pipe-view"></div>
+        </div>
+        <div class="section-cta" data-reveal><a class="btn btn-primary btn-l" href="#">Request a demo</a><a class="btn btn-secondary btn-l" href="#">Start a free trial</a></div>
+      </div>
+    </section>
+
+    <!-- ============================== control ============================== -->
+    <section class="section" style="padding-top:0">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <h2 class="display">Speed that never costs you control</h2>
+        </div>
+        <div class="grid-4 sec-grid">
+          <div class="glass card" data-reveal><div class="glyph" data-glyph="shield"></div><h3>Keep the security rules you already set</h3><p>Your role-based access and row- and column-level security apply to every agent with no extra setup.</p></div>
+          <div class="glass card" data-reveal style="--d:.06s"><div class="glyph" data-glyph="cpu"></div><h3>Run the LLM your security team approved</h3><p>Use ThoughtSpot-managed models, or bring your own through Amazon Bedrock, Azure OpenAI, Databricks, Google Vertex AI, or Snowflake Cortex.</p></div>
+          <div class="glass card" data-reveal style="--d:.12s"><div class="glyph" data-glyph="lock"></div><h3>Keep your data out of model training</h3><p>Third-party model providers don't store your prompts or use them for fine-tuning or training.</p></div>
+          <div class="glass card" data-reveal style="--d:.18s"><div class="glyph" data-glyph="plug"></div><h3>Reach the tools your teams already use</h3><p>Query Snowflake, Databricks, and BigQuery live, and get answers in Slack, Teams, Claude, or ChatGPT.</p></div>
+        </div>
+        <div class="section-cta" data-reveal><a class="btn btn-primary btn-l" href="#">Request a demo</a><a class="btn btn-secondary btn-l" href="#">Start a free trial</a></div>
+      </div>
+    </section>
+
+    <!-- ============================== voices ============================== -->
+    <section class="section" style="padding-top:0">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <h2 class="display">What teams say about working with their agents</h2>
+        </div>
+        <div class="t-grid">
+          <div class="glass card" data-reveal><p class="quote">“It gives users a view of the complete rationale and lineage behind how Spotter calculated its answer. That human-in-the-loop validation is massive for us.”</p><div class="person"><span class="x-av">JR</span><span><b>Jeff Rubesin</b><span>Endpoint Clinical · VP Product Strategy</span></span></div><a class="more" href="#">Read the casestudy <i data-icon="arrow"></i></a></div>
+          <div class="glass card foil-card" data-reveal style="--d:.06s"><p class="quote">“With ThoughtSpot, we built a semantic layer that turns complex mortgage business logic into trusted answers.”</p><div class="person"><span class="x-av">AR</span><span><b>Augustin del Rio</b><span>Gallus Insights · Founder &amp; CEO</span></span></div></div>
+          <div class="glass card" data-reveal style="--d:.12s"><p class="quote">“SpotterViz blows me away every time I’ve pitched it to clients... I was amazed by how well it understood the context.”</p><div class="person"><span class="x-av">IK</span><span><b>Igor de Koning</b><span>Foodstep · Project Manager</span></span></div><a class="more" href="#">Read the blog <i data-icon="arrow"></i></a></div>
+          <div class="glass card" data-reveal><p class="quote">“Our experience was using Spotter and then embedding it in our product; we were not talking about months of work. We were talking about weeks.”</p><div class="person"><span class="x-av">AM</span><span><b>Aria Moshari</b><span>Verisk · Director of Software Engineering</span></span></div><a class="more" href="#">Read the casestudy <i data-icon="arrow"></i></a></div>
+          <div class="glass card" data-reveal style="--d:.06s"><p class="quote">“Its agnostic architecture perfectly suits our multi-cloud, multi-platform strategy.”</p><div class="person"><span class="x-av">TT</span><span><b>Travis Touroo</b><span>Humana · Director, Insights and Engineering</span></span></div></div>
+        </div>
+        <a class="btn btn-secondary btn-m" href="#" data-reveal>View all case studies <i data-icon="arrow"></i></a>
+      </div>
+    </section>
+
+    <!-- ============================== resources ============================== -->
+    <section class="section" style="padding-top:0">
+      <div class="wrap">
+        <div class="section-head" data-reveal><h2 class="display">Related resources</h2></div>
+        <div class="grid-3 res-cards">
+          <a class="glass card is-interactive nw" href="#" data-reveal><div class="nw-art glass dense"><div class="meter"><span class="ln lw40"></span><div class="mt"><i style="--v:.9"></i></div><span class="ln lw30"></span><div class="mt"><i style="--v:.6"></i></div></div></div><span class="tag" style="justify-self:start">Analyst Report</span><h3>Gartner Market Guide for Agentic Analytics</h3><span class="more">Read now <i data-icon="arrow"></i></span></a>
+          <a class="glass card is-interactive nw" href="#" data-reveal style="--d:.06s"><div class="nw-art glass dense mq-art"><svg class="mq" viewBox="0 0 200 130"></svg></div><span class="tag" style="justify-self:start">Analyst Report</span><h3>Leader in the 2026 Gartner Magic Quadrant for Analytics and BI Platforms</h3><span class="more">Read now <i data-icon="arrow"></i></span></a>
+          <a class="glass card is-interactive nw" href="#" data-reveal style="--d:.12s"><div class="nw-art glass dense migr"><div class="doc"><i data-icon="doc"></i></div><span class="beam-x"></span><div class="doc"><i data-icon="shield"></i></div></div><span class="tag" style="justify-self:start">E-book</span><h3>Trust or bust: How to deliver accurate AI-powered analytics</h3><span class="more">Read now <i data-icon="arrow"></i></span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== FAQ ============================== -->
+    <section class="section" style="padding-top:0">
+      <div class="wrap" style="max-width:920px">
+        <div class="section-head" data-reveal><h2 class="display">Frequently asked questions</h2></div>
+        <div data-reveal>
+          <div class="fq-item open"><button class="fq-head" aria-expanded="true">What are ThoughtSpot BI agents?<span class="fq-plus"></span></button><div class="fq-body"><div><p>They're four AI agents that share one semantic layer and one security model. Spotter answers business questions, and SpotterModel builds the governed models behind those answers. Need dashboards or embedded analytics? SpotterViz builds and maintains Liveboards, and SpotterCode writes embed code inside your IDE.</p></div></div></div>
+          <div class="fq-item"><button class="fq-head" aria-expanded="false">Do All Four Agents Use the Same Metric Definitions?<span class="fq-plus"></span></button><div class="fq-body"><div><p>Yes. Every agent reads the same governed definitions from ThoughtSpot's semantic layer, so net revenue means the same thing in a Spotter answer, a Liveboard, and an embedded chart. Change a definition once, and every agent picks it up.</p></div></div></div>
+          <div class="fq-item"><button class="fq-head" aria-expanded="false">Can an Agent Change Our Data or Apps without Approval?<span class="fq-plus"></span></button><div class="fq-body"><div><p>No. Read-only actions run freely, and anything that writes to or deletes from another app waits for a user to approve it. Model, Liveboard, and code changes also go live only after your team signs off.</p></div></div></div>
+          <div class="fq-item"><button class="fq-head" aria-expanded="false">Which LLMs Do the Agents Use, and Do They Train on Our Data?<span class="fq-plus"></span></button><div class="fq-body"><div><p>You choose ThoughtSpot-managed models or your own through Amazon Bedrock, Azure OpenAI, Databricks, Google Vertex AI, or Snowflake Cortex. Third-party model providers don't store your prompts or use them for fine-tuning or training.</p></div></div></div>
+          <div class="fq-item"><button class="fq-head" aria-expanded="false">How Is This Different from Building Our Own Agent on Claude or OpenAI?<span class="fq-plus"></span></button><div class="fq-body"><div><p>A DIY agent writes fresh SQL for each question, and your team builds the semantic layer, security, and testing around it. ThoughtSpot's agents start from your governed semantic layer and existing security, and you can still reach Spotter from Claude and ChatGPT through the ThoughtSpot MCP Server.</p></div></div></div>
+        </div>
+        <div class="compliance" data-reveal><span class="pchip"><i data-icon="shield"></i>SOC 2 Type II</span><span class="pchip"><i data-icon="shield"></i>HIPAA</span><span class="pchip"><i data-icon="shield"></i>GDPR</span><span class="pchip"><i data-icon="shield"></i>ISO 27001</span><a class="btn btn-primary btn-m" href="#">Learn More</a></div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="wrap">
+        <div class="glass final" data-reveal>
+          <h2 class="display">Put your <span class="spectrum-text">superteam</span> to work</h2>
+          <p class="lede">Bring the backlog your data team carries,<br>and watch the agents work through it.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary btn-l" href="#">Request a demo</a>
+            <a class="btn btn-secondary btn-l" href="#">Start a free trial</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="footer"></footer>
+</div>
+
+<script src="assets/radiant/rn.js"></script>
+<script src="assets/radiant/light.js"></script>
+<script src="assets/prism.js"></script>
+<script src="assets/visuals.js"></script>
+<script>
+document.addEventListener("ts:ready", function () {
+  const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const sk = (w) => '<span class="ln" style="width:' + w + '"></span>';
+
+  /* the relay: the agent the light is passing through lights up */
+  const nodes = $$(".relay-node");
+  let ri = 0;
+  setInterval(() => { nodes.forEach((n, i) => n.classList.toggle("on", i === ri)); ri = (ri + 1) % nodes.length; }, 1200);
+
+  /* the backlog asset: agents take the first pass when it comes into view; a press of the check approves */
+  const items = $$(".q-item");
+  async function runQueue() {
+    for (const it of items) {
+      it.classList.add("working");
+      it.querySelector(".st").innerHTML = TS.icon("gem", "gem");
+      TS.scene && TS.scene.energy(0.6);
+      await wait(1100);
+      it.classList.remove("working"); it.classList.add("approve");
+      const st = it.querySelector(".st");
+      st.innerHTML = '<button class="btn btn-primary btn-s btn-icon icon-ok" type="button" aria-label="Approve">' + TS.icon("check") + "</button>";
+      st.querySelector("button").addEventListener("click", (e) => { e.stopPropagation(); it.classList.remove("approve"); it.classList.add("done"); st.innerHTML = TS.icon("check"); });
+    }
+  }
+  let qRan = false;
+  new IntersectionObserver((en) => { if (en[0].isIntersecting && !qRan) { qRan = true; setTimeout(runQueue, 600); } }, { threshold: 0.5 }).observe($("#queue"));
+
+  /* every role: the site's copy on the left; on the right the example runs, and its result is drawn */
+  const AG = [
+    { name: "Spotter", icon: "gem", pain: "Your question joins the analyst queue, and the answer arrives after the meeting.", out: "Ask Spotter in plain English, and it runs the forecasts and deep analysis behind the why.", exLabel: "Example question:", ask: "Which regions missed plan last quarter, and why?",
+      res: () => '<div class="glass arrive"><div class="res-title">' + TS.icon("gem") + sk("40%") + '</div><div style="display:grid;gap:8px;margin-bottom:12px">' + sk("92%") + sk("70%") + '</div><svg class="rs" style="width:100%;height:120px"></svg></div>',
+      draw: (el) => TS.barChart($(".rs", el), [{ k: "", v: 104 }, { k: "", v: 101 }, { k: "", v: 99 }, { k: "", v: 97.9 }, { k: "", v: 91.6, lead: true }], { w: 360, h: 120 }) },
+    { name: "SpotterModel", icon: "model", pain: "Every request means building tables, joins, and measures by hand.", out: "Describe the questions the model must answer, and SpotterModel drafts it for you to approve.", exLabel: "Example prompt:", ask: "Model pipeline coverage by region and segment.",
+      res: () => '<div class="glass arrive"><div class="res-title">' + TS.icon("model") + sk("36%") + '</div><div class="res-rows">' +
+        [96, 93, 88, 81].map((c, i) => "<div>" + sk(["44%", "36%", "50%", "30%"][i]) + '<span class="conf"><i style="--c:' + c + '%"></i>' + c + "%</span></div>").join("") +
+        '</div><div class="approve-bar" style="margin-top:12px;padding:10px 12px">' + sk("60%") + '<button class="btn btn-primary btn-s btn-icon icon-ok" aria-label="Approve">' + TS.icon("check") + "</button></div></div>" },
+    { name: "SpotterViz", icon: "board", pain: "Every new question becomes another dashboard to build, then another to maintain.", out: "Describe the decision, and SpotterViz builds the Liveboard and keeps it current as data changes.", exLabel: "Example prompt:", ask: "Build a weekly churn Liveboard for customer success.",
+      res: () => '<div class="glass arrive"><div class="res-title">' + TS.icon("board") + sk("40%") + '</div><div class="x-lbg" style="grid-template-columns:1fr 1fr"><div class="lb-tile glass dense">' + sk("50%") + '<div class="v" style="font-size:24px">1.8%</div></div><div class="lb-tile glass dense">' + sk("50%") + '<div class="v" style="font-size:24px">$2.4M</div></div><div class="lb-tile glass dense lb-wide" style="grid-column:span 2"><svg class="rs" style="height:80px" preserveAspectRatio="none"></svg></div></div></div>',
+      draw: (el) => TS.lineChart($(".rs", el), [{ data: [2.6, 2.4, 2.5, 2.2, 2.1, 2.0, 1.9, 1.8] }, { data: [2.2, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2], dash: true }], { w: 360, h: 80, min: 1.5, pad: [6, 4, 6, 4] }) },
+    { name: "SpotterCode", icon: "code", pain: "Embedding analytics means weeks learning a new SDK before you ship a chart.", out: "Tell SpotterCode what to embed, and it writes the SDK setup, authentication, and theming inside your IDE.", exLabel: "Example prompt:", ask: "Embed Spotter in our customer portal, styled to our theme.",
+      res: () => '<div class="glass arrive"><div class="res-title">' + TS.icon("code") + sk("44%") + '</div><div class="code"><span class="k">import</span> { SpotterEmbed } <span class="k">from</span> <span class="s">"@thoughtspot/visual-embed-sdk/react"</span>;\n\n&lt;<span class="k">SpotterEmbed</span>\n  worksheetId={<span class="s">"…"</span>}\n  customizations={{ style: theme }}\n/&gt;</div><div class="approve-bar" style="margin-top:12px;padding:10px 12px">' + sk("50%") + '<button class="btn btn-primary btn-s btn-icon icon-ok" aria-label="Accept">' + TS.icon("check") + "</button></div></div>" }
+  ];
+  const info = $("#agent-info"), result = $("#agent-result"), pr = $("#agent-prompt"), input = $(".sp-input", pr), bar = $(".sp-bar", pr);
+  let ai = 0, token = 0;
+  function setAgent(i) {
+    ai = i; const a = AG[i], my = ++token;
+    info.classList.add("out");
+    setTimeout(() => {
+      info.innerHTML = '<div class="agent-name"><span class="gem-tile">' + TS.icon(a.icon) + "</span><h3>" + a.name + "</h3></div>" +
+        '<div class="pain-out"><div><span class="mono">Pain Point:</span><p>' + a.pain + '</p></div><div class="out"><span class="mono">Outcome:</span><p>' + a.out + "</p></div></div>" +
+        '<div class="example"><span class="mono">' + a.exLabel + "</span><b>“" + a.ask + "”</b></div>" +
+        '<div><a class="btn btn-secondary btn-m" href="#">Learn more →</a></div>';
+      info.classList.remove("out");
+    }, 220);
+    result.innerHTML = ""; input.value = "";
+    let k = 0;
+    const tick = () => { if (my !== token) return; input.value = a.ask.slice(0, ++k); input.dispatchEvent(new Event("input")); if (k < a.ask.length) setTimeout(tick, 22); else setTimeout(() => my === token && run(), 350); };
+    setTimeout(tick, 400);
+  }
+  async function run() {
+    const a = AG[ai], my = token;
+    bar.classList.add("is-thinking");
+    result.innerHTML = '<div class="glass arrive" style="padding:18px;border-radius:18px"><div class="think-head">' + TS.icon("gem", "gem") + '<span class="shimmer-text">' + a.name + '</span></div><div class="ai-work"><i class="sk is-ai" style="width:90%"></i><i class="sk is-ai" style="width:70%"></i><i class="sk is-ai" style="width:50%"></i></div></div>';
+    await wait(1500);
+    if (my !== token) return;
+    bar.classList.remove("is-thinking");
+    result.innerHTML = a.res();
+    a.draw && a.draw(result);
+  }
+  pr.addEventListener("submit", (e) => { e.preventDefault(); token++; run(); });
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); token++; run(); } });
+  input.addEventListener("focus", () => bar.classList.add("is-focus"));
+  input.addEventListener("blur", () => bar.classList.remove("is-focus"));
+  $("#role-seg").addEventListener("change", (e) => setAgent(+e.detail));
+  let started = false;
+  new IntersectionObserver((en) => { if (en[0].isIntersecting && !started) { started = true; setAgent(0); } }, { threshold: 0.3 }).observe($(".agent-card"));
+
+  /* the pipeline: each step checks its work (drawn), then waits for your approval */
+  const STEPS = [
+    { h: "Build the model every agent works from", p: "SpotterModel puts a confidence score on each table it recommends and explains every join. You review each checkpoint, so every agent after it works from a model you approved." },
+    { h: "Turn that model into Liveboards", p: "SpotterViz validates every KPI before it builds a chart, and each Liveboard inherits the model's certified definitions. Your team edits by conversation and approves every change." },
+    { h: "Ask Spotter why the number moved", p: "Spotter goes past the first answer with multi-step analysis, while Memory keeps your business definitions consistent across every follow-up. Spin up a custom Analyst for any team." },
+    { h: "Put the same numbers inside your product", p: "SpotterCode writes the embed code that carries these Liveboards and answers into your app. Your developers review every change, from filters and events to Org management." }
+  ];
+  const tabs = $$(".step-tab"), view = $("#pipe-view");
+  let sTok = 0;
+  async function step(i) {
+    const s = STEPS[i], my = ++sTok;
+    tabs.forEach((t, k) => t.setAttribute("aria-selected", k === i));
+    view.innerHTML = '<div class="arrive" style="display:grid;gap:22px"><span class="mono">0' + (i + 1) + '</span><h3>' + s.h + '</h3><p class="muted" style="margin:0;max-width:620px">' + s.p + "</p>" +
+      '<div class="check-row">' + ["55%", "40%", "62%", "48%"].map((w) => '<span class="chk">' + TS.icon("check") + sk(w) + "</span>").join("") + "</div>" +
+      '<i class="sk is-ai" style="width:100%;height:6px" id="pipe-ai"></i>' +
+      '<div class="approve-bar">' + sk("40%") + '<button class="btn btn-primary btn-m btn-icon icon-ok" type="button" id="pipe-ok" disabled style="opacity:.5;width:40px;height:40px" aria-label="Approve">' + TS.icon("check") + "</button></div></div>";
+    const chk = $$(".chk", view);
+    for (const c of chk) { await wait(520); if (my !== sTok) return; c.classList.add("ok"); }
+    $("#pipe-ai").style.visibility = "hidden";
+    const ok = $("#pipe-ok"); ok.disabled = false; ok.style.opacity = 1;
+    ok.addEventListener("click", () => { tabs[i].classList.add("done"); if (i < STEPS.length - 1) setTimeout(() => step(i + 1), 450); });
+  }
+  tabs.forEach((t, i) => t.addEventListener("click", () => step(i)));
+  let pStarted = false;
+  new IntersectionObserver((en) => { if (en[0].isIntersecting && !pStarted) { pStarted = true; step(0); } }, { threshold: 0.3 }).observe($(".pipe"));
+});
+</script>
+</body>
+</html>

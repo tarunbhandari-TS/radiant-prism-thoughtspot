@@ -1,0 +1,926 @@
+/* PRISM · a clean, light interface, where glass answers a touch with real refracted light.
+
+   1. THE INTERFACE IS CLEAN. Modern, minimal and airy: white surfaces on a near-white page, ink
+      type, hairlines and soft ambient light instead of borders, generous round corners, pill
+      controls, floating layers of frosted glass. No bevels, no facets, no 3D controls.
+      Enterprise software from a few years ahead, never a skin or a game.
+
+   2. NO COLOUR AT REST. Nothing resting, selected or default carries colour or a glow: those
+      states are ink, white and grey. Hover on a flat row is a plain veil.
+
+   3. COLOUR IS ONLY THERE WHILE SOMETHING MOVES, and then it is one picture, drawn by
+      system/js/light.js: what a block of clear glass throws on a white table. A pale shadow;
+      a fine bright line at the edge of that shadow; a soft band of the spectrum beyond it; a
+      few rays. The shadow is what the light lights: it is part of the picture, and the only
+      shadow there. This is the picture Vinayak approved, and the one under the glass mark in
+      the moodboard hero. Do not replace it (see the header of light.js for what was tried).
+        - the AI prompt: a pane of glass that keeps its light. Quiet and slow at rest (so a
+          page is never plain white), fuller and faster with the focus, more again while AI
+          works; no step for the pointer. Its bright line sits right against the bar;
+        - the two buttons that matter (the main action and the AI button, both a stone set in
+          clear glass): under the pointer the stone lights from within, quietly, and the light
+          follows the pointer, with nothing outside the button; pressed, a sudden bright point
+          runs one way, to the nearer end of the button, and is taken in by its edge;
+        - every other button answers a press the same way, so faintly that it is felt rather
+          than seen, and has no hover light;
+        - AI at work, and only AI: a soft spectrum flowing through the placeholder (--pz-ai).
+          An ordinary skeleton has a plain sheen. An answer arrives by rising into place.
+
+   4. A HIGHLIGHT MAY KEEP ITS LIGHT. The slot at the foot of the side navigation and a "New"
+      mark are there to be noticed, so they are the one resting place the language shows.
+
+   5. FORM. The crystal is Prism's form and the facet (a diamond) its small mark: the AI gem,
+      a legend mark, the point under the pointer in a chart. Real ray-traced glass
+      (system/js/glass.js) is for a hero asset and the highlight slot, not for empty states,
+      errors, or a banner on Home.
+
+   Never: a rainbow as a fill or as a stroke at rest, a coloured glow or halo on a resting or
+   selected state, a second shadow under the light. Charts are black and white with one run
+   of light: the lead series is drawn in --pz-run as a gradient, the rest are greys
+   (system/js/charts.js). Flat hues as series colours were "noise" and "random".
+
+   6. DARK MODE is the same interface on a dark page (the second token block). Light needs no
+      shadow there, the two buttons that matter are clear quartz instead of obsidian, and a
+      card is a step lighter with a fine edge instead of being lifted by a shadow.
+
+   Only the layout plumbing is shared with other systems (prism.base.css, generated).
+   Written with CSS nesting. */
+
+@keyframes pz-turn { to { transform: rotate(360deg); } }
+@keyframes pz-ai { to { background-position: 150% 0; } }
+@keyframes pz-drift { to { background-position: -400% 0; } }   /* so slow that it is only noticed by someone who keeps looking */
+@keyframes pz-ai-combed { to { background-position: 0 0, 150% 0; } }   /* the comb stays still, the colour flows under it */
+@keyframes pz-run { from { background-position: 200% 0; } to { background-position: -100% 0; } }
+@keyframes pz-breathe { 50% { opacity: .45; } }
+@keyframes pz-arrive { from { opacity: 0; transform: translateY(8px) scale(.99); } to { opacity: 1; transform: none; } }
+@keyframes pz-pulse { 50% { opacity: .35; } }
+@keyframes pz-foil { to { background-position: 0 0, 0 0, 100% 100%; } }   /* the comb and the white stay, the colour moves under them */
+
+/* ============================== tokens ============================== */
+[data-ds="prism"] {
+  /* Neutrals are named by what they are, never written out, so that dark mode (the second
+     block) is the same interface on a dark page and not a second stylesheet. */
+  --pz-k: 11 12 15;             /* the ink as a triple: every hairline, veil and tint is drawn in it */
+  --pz-sh: 11 12 15;            /* what a shadow is made of */
+  --pz-shell: #f1f1f4;          /* the frame: the top bar and the side navigation */
+  --pz-canvas: #fafafb;         /* the page, a panel set into the frame */
+  --pz-surface: #ffffff;        /* cards and tiles */
+  --pz-float: #ffffff;          /* dialogs and drawers */
+  --pz-control: #ffffff;        /* a control standing on any of them: a clear button, a field, a chip */
+  --pz-raise: #ffffff;          /* the chosen part of a segmented control, on its filled track */
+  --pz-pane: #ffffff;           /* the AI prompt, a pane of glass */
+  --pz-thumb: #ffffff;          /* the knob of a toggle */
+  --pz-ink: #0b0c0f;
+  --pz-on-ink: #ffffff;         /* type and marks on anything filled with the ink */
+  --pz-text: #0b0c0f;
+  --pz-text-2: #4f545e;
+  --pz-text-3: #7c818d;
+  --pz-text-4: #a8adb8;
+  --pz-line: rgb(var(--pz-k) / .08);
+  --pz-line-2: rgb(var(--pz-k) / .13);
+  --pz-line-soft: rgb(var(--pz-k) / .05);
+  --pz-fill: rgb(var(--pz-k) / .035);
+  --pz-fill-2: rgb(var(--pz-k) / .06);
+  --pz-fill-3: rgb(var(--pz-k) / .1);
+  /* Type. Manrope: geometric, open and modern, with light cuts that hold at large sizes and
+     figures that stay clear in a dense table. It was chosen against Geist, Sora, Space
+     Grotesk, Outfit, Onest, Instrument Sans, Host Grotesk and Figtree set in Prism's own
+     layouts: Geist is too close to what the product has now to read as a new language, Sora
+     and Onest are too wide for a dashboard, Space Grotesk is playful, Outfit closes up at 12px.
+     Geist Mono sets the small labels in capitals, the one technical note in the system. */
+  --pz-font: "Manrope", "Optimo-Plain", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --pz-mono: "Geist Mono", "BB-Roller-Regular", ui-monospace, monospace;
+  /* round and generous; controls are pills */
+  --pz-r-xs: 6px;
+  --pz-r-s: 8px;
+  --pz-r: 10px;
+  --pz-r-l: 14px;
+  --pz-r-xl: 18px;
+  --pz-r-2xl: 26px;
+  /* ambient light instead of borders: things are lit softly from above */
+  /* (the hairline of a thing is drawn just inside its own edge, never outside it: an outer ring is
+     cut off wherever the thing sits flush in something that clips, a tile in a group for one) */
+  --pz-lift-1: inset 0 0 0 1px rgb(var(--pz-k) / .07), 0 1px 2px rgb(var(--pz-sh) / .04);
+  --pz-lift-2: inset 0 0 0 1px rgb(var(--pz-k) / .045), 0 2px 4px -2px rgb(var(--pz-sh) / .05), 0 14px 32px -18px rgb(var(--pz-sh) / .12);
+  --pz-lift-3: 0 0 0 1px rgb(var(--pz-k) / .055), 0 10px 24px -12px rgba(24, 32, 56, .12), 0 32px 72px -32px rgba(24, 32, 56, .2);
+  --pz-glass: rgba(255, 255, 255, .78);
+  --pz-glass-edge: rgba(255, 255, 255, .7);
+  --pz-glass-dark: rgba(14, 15, 19, .84);
+  --pz-veil: rgba(244, 244, 246, .62);        /* behind a dialog */
+  --pz-sheen: rgba(255, 255, 255, .92);       /* what crosses an ordinary placeholder */
+  --pz-frost: blur(24px) saturate(1.8);
+  /* a toast: a thin sheet of frosted glass. Clear enough that the page shows through it, blurred */
+  --pz-frost-body: linear-gradient(180deg, rgb(255 255 255 / .66), rgb(255 255 255 / .42));
+  --pz-frost-rim: inset 0 0 0 1px rgb(255 255 255 / .7), inset 0 1px 0 rgb(255 255 255 / .95), 0 0 0 1px rgb(var(--pz-k) / .07), 0 14px 36px -14px rgb(var(--pz-sh) / .26), 0 2px 8px -3px rgb(var(--pz-sh) / .1);
+  /* the highlight slot: the Prism gradient as a soft tint, and the white where its light comes in */
+  --pz-foil-tint: 44%;
+  --pz-foil: linear-gradient(115deg, color-mix(in srgb, var(--pz-p1) var(--pz-foil-tint), var(--pz-surface)), color-mix(in srgb, var(--pz-p2) var(--pz-foil-tint), var(--pz-surface)), color-mix(in srgb, var(--pz-p3) var(--pz-foil-tint), var(--pz-surface)), color-mix(in srgb, var(--pz-p4) var(--pz-foil-tint), var(--pz-surface)), color-mix(in srgb, var(--pz-p5) var(--pz-foil-tint), var(--pz-surface)), color-mix(in srgb, var(--pz-p6) var(--pz-foil-tint), var(--pz-surface)), color-mix(in srgb, var(--pz-p7) var(--pz-foil-tint), var(--pz-surface)), color-mix(in srgb, var(--pz-p1) var(--pz-foil-tint), var(--pz-surface)));
+  --pz-foil-core: rgb(255 255 255 / .85);
+  --pz-crystal-blend: multiply;               /* a picture of glass is drawn on white, and laid on the page */
+  /* The two buttons that matter are a stone set in a rim of clear glass. On a light page the
+     stone is obsidian: dark volcanic glass, lighter where the light falls on it, one fine
+     bright line along its upper edge and a faint return of light along the lower one. */
+  --pz-stone: radial-gradient(130% 160% at 26% -20%, #3a3e4a 0%, #191b22 44%, #08090b 100%);
+  --pz-stone-ink: #ffffff;
+  --pz-stone-in: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 -9px 12px -9px rgba(255, 255, 255, .16);
+  --pz-stone-in-hover: inset 0 1px 0 rgba(255, 255, 255, .42), inset 0 0 0 1px rgba(255, 255, 255, .12), inset 0 -9px 12px -9px rgba(255, 255, 255, .2);
+  --pz-stone-rim: 0 0 0 2.5px rgba(255, 255, 255, .92), 0 0 0 3.5px rgb(var(--pz-k) / .12);
+  --pz-stone-rim-hover: 0 0 0 2.5px #fff, 0 0 0 3.5px rgb(var(--pz-k) / .2);
+  /* THE PRISM GRADIENT. The language's one colour, and there is one of it. These seven are
+     the colours the prompt's light is made of (the lobes of spectrum() in light.js: violet
+     270, blue 232, cyan 188, green 127, yellow 54, orange 25, red 0 degrees of hue), each
+     softened to a tone that can stand on a page. Everything coloured in Prism is drawn from
+     them and from nothing else: the run below, the tints AI placeholders flow through, the
+     highlight slot, the stroke of a selected prompt, the pool under the glass mark, the
+     split of the glass, the line of a chart AI has drawn. CSS derives its gradients here;
+     the shaders and the charts read these tokens through RN.runStops() (ui.js). Change a
+     colour here and it changes everywhere. (It was four stops, blue to amber, an early
+     pick that the light had long outgrown: "it's more like a rainbow color, right?") */
+  --pz-p1: #a97bff; --pz-p2: #6f87ff; --pz-p3: #3fc8e4; --pz-p4: #4fd070; --pz-p5: #f0c93c; --pz-p6: #ff9655; --pz-p7: #ff6f73;
+  --pz-run: linear-gradient(90deg, var(--pz-p1), var(--pz-p2), var(--pz-p3), var(--pz-p4), var(--pz-p5), var(--pz-p6), var(--pz-p7));
+  --pz-run-loop: linear-gradient(90deg, var(--pz-p1), var(--pz-p2), var(--pz-p3), var(--pz-p4), var(--pz-p5), var(--pz-p6), var(--pz-p7), var(--pz-p1));      /* the same, closed, for a gradient that flows */
+  /* AI at work: the gradient as a pale tint flowing through a placeholder, and at full strength for a thin bar */
+  --pz-tint: 26%;
+  --pz-ai: linear-gradient(90deg, color-mix(in srgb, var(--pz-p1) var(--pz-tint), var(--pz-surface)), color-mix(in srgb, var(--pz-p2) var(--pz-tint), var(--pz-surface)), color-mix(in srgb, var(--pz-p3) var(--pz-tint), var(--pz-surface)), color-mix(in srgb, var(--pz-p4) var(--pz-tint), var(--pz-surface)), color-mix(in srgb, var(--pz-p5) var(--pz-tint), var(--pz-surface)), color-mix(in srgb, var(--pz-p6) var(--pz-tint), var(--pz-surface)), color-mix(in srgb, var(--pz-p7) var(--pz-tint), var(--pz-surface)), color-mix(in srgb, var(--pz-p1) var(--pz-tint), var(--pz-surface)));
+  --pz-ai-deep: var(--pz-run-loop);
+  /* Fine lines laid over a flow of colour, so it reads as light combed by glass and not as a
+     smooth wash (the same texture the shaders give the light on the page). */
+  --pz-comb: repeating-linear-gradient(96deg, transparent 0 3px, rgb(255 255 255 / .34) 3px 4px, transparent 4px 8px, rgb(255 255 255 / .18) 8px 9px, transparent 9px 11px);
+  /* status */
+  --pz-good: #0f8a55; --pz-good-bg: #e7f6ee;
+  --pz-warn: #a2650a; --pz-warn-bg: #fdf2d8; --pz-warn-2: #d29510;
+  --pz-bad: #d0273b; --pz-bad-bg: #fde9eb;
+  --pz-info: #2458e6; --pz-info-bg: #e9efff;
+  /* people */
+  --pz-av0: #dfe8ff; --pz-av0-ink: #1c46b8; --pz-av1: #d4f3ea; --pz-av1-ink: #0c6652; --pz-av2: #e8e0ff; --pz-av2-ink: #4a2fae;
+  --pz-av3: #dcf3e4; --pz-av3-ink: #12653c; --pz-av4: #ffe9cc; --pz-av4-ink: #84500a; --pz-av5: #ffdfe2; --pz-av5-ink: #9c2231;
+  --pz-ease: cubic-bezier(.2, .8, .2, 1);
+  --pz-spring: cubic-bezier(.3, 1.16, .4, 1);   /* a breath of overshoot, never a bounce */
+
+  /* Stand-ins for page rules not yet redesigned (prism.base.css, page classes) */
+  --x-k: var(--pz-k); --x-font: var(--pz-font); --x-mono: var(--pz-mono);
+  --x-ink: var(--pz-ink); --x-text: var(--pz-text); --x-text-2: var(--pz-text-2); --x-text-3: var(--pz-text-3); --x-text-4: var(--pz-text-4);
+  --x-bg: var(--pz-surface); --x-canvas: var(--pz-canvas); --x-subtle: #f7f7f9; --x-muted: #f1f1f4; --x-muted-2: #e9e9ed;
+  --x-line: var(--pz-line-soft); --x-line-2: var(--pz-line); --x-line-3: var(--pz-line-2); --x-line-soft: rgb(var(--pz-k) / .04);
+  --x-brand: var(--pz-ink); --x-brand-hover: #26282e; --x-brand-50: #f1f1f4; --x-brand-100: #e9e9ed; --x-brand-200: #d9dade; --x-brand-700: var(--pz-ink);
+  --x-accent: var(--pz-ink); --x-accent-hover: #26282e; --x-accent-press: #000;
+  --x-ai: var(--pz-ink); --x-ai-50: var(--pz-surface); --x-ai-100: #f1f1f4; --x-ai-200: #e3e4e8;
+  --x-good: var(--pz-good); --x-good-bg: var(--pz-good-bg); --x-bad: var(--pz-bad); --x-bad-bg: var(--pz-bad-bg); --x-warn: var(--pz-warn); --x-warn-bg: var(--pz-warn-bg); --x-warn-dot: var(--pz-warn-2);
+  --x-r-xs: 6px; --x-r-sm: 8px; --x-r-md: 10px; --x-r-lg: 16px; --x-r-xl: 20px;
+  --x-shadow-xs: 0 1px 2px rgb(var(--pz-sh) / .04); --x-shadow-pop: var(--pz-lift-3); --x-shadow-modal: var(--pz-lift-3); --x-ring: 0 0 0 4px rgb(var(--pz-k) / .06);
+  --x-ease: var(--pz-ease);
+
+  font-family: var(--pz-font);
+  font-weight: 400;
+  color: var(--pz-text);
+  background: var(--pz-canvas);
+}
+
+/* DARK MODE (the switch beside the Test UI button). The same interface on a dark page. Ink
+   becomes white and white becomes ink; surfaces step up from the frame in small, even steps
+   (frame, page, card, control), and a hairline of light does what a soft shadow did. What
+   changes in kind, not just in value:
+     - light. On a dark page light is simply light: the prompt's picture needs no shadow to
+       land on, and its colours stand clear (system/js/light.js);
+     - the two buttons that matter are clear quartz in a dark setting, where they were
+       obsidian in clear glass: the brightest things on the page, as they were the darkest;
+     - nothing is lifted by a shadow: a card is a step lighter and has a fine edge;
+     - AI placeholders flow in deep colours instead of pastels.
+   Still no colour at rest. */
+[data-ds="prism"][data-theme="dark"] {
+  color-scheme: dark;
+  --pz-k: 255 255 255;
+  --pz-sh: 0 0 0;
+  --pz-shell: #08090b;
+  --pz-canvas: #0e0f12;
+  --pz-surface: #16171b;
+  --pz-float: #1a1b20;
+  --pz-control: #1f2026;
+  --pz-raise: #353740;
+  --pz-pane: #16171b;
+  --pz-thumb: #e6e8ec;
+  --pz-ink: #f5f6f8;
+  --pz-on-ink: #0b0c0f;
+  --pz-text: #eceef1;
+  --pz-text-2: #b0b4be;
+  --pz-text-3: #838792;
+  --pz-text-4: #5c606b;
+  --pz-line: rgb(255 255 255 / .09);
+  --pz-line-2: rgb(255 255 255 / .15);
+  --pz-line-soft: rgb(255 255 255 / .06);
+  --pz-fill: rgb(255 255 255 / .045);
+  --pz-fill-2: rgb(255 255 255 / .075);
+  --pz-fill-3: rgb(255 255 255 / .13);
+  --pz-lift-1: inset 0 0 0 1px rgb(255 255 255 / .09);
+  --pz-lift-2: inset 0 0 0 1px rgb(255 255 255 / .075), 0 14px 32px -18px rgb(0 0 0 / .5);
+  --pz-lift-3: 0 0 0 1px rgb(255 255 255 / .11), 0 16px 40px -12px rgb(0 0 0 / .6), 0 40px 80px -32px rgb(0 0 0 / .7);
+  --pz-glass: rgba(30, 31, 37, .8);
+  --pz-glass-edge: rgba(255, 255, 255, .06);
+  --pz-glass-dark: rgba(54, 56, 66, .92);
+  --pz-veil: rgba(4, 5, 7, .62);
+  --pz-sheen: rgba(255, 255, 255, .1);
+  --pz-frost-body: linear-gradient(180deg, rgb(255 255 255 / .16), rgb(255 255 255 / .07));
+  --pz-frost-rim: inset 0 0 0 1px rgb(255 255 255 / .13), inset 0 1px 0 rgb(255 255 255 / .24), 0 0 0 1px rgb(0 0 0 / .4), 0 16px 40px -14px rgb(0 0 0 / .7);
+  --pz-foil-tint: 40%;
+  --pz-foil-core: rgb(255 255 255 / .2);
+  --pz-crystal-blend: screen;                 /* here the picture of glass is drawn on black */
+  --pz-stone: radial-gradient(130% 160% at 26% -20%, #ffffff 0%, #eff0f3 48%, #d2d5dc 100%);
+  --pz-stone-ink: #0b0c0f;
+  --pz-stone-in: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .6), inset 0 -9px 12px -9px rgba(11, 12, 15, .18);
+  --pz-stone-in-hover: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .85), inset 0 -9px 12px -9px rgba(11, 12, 15, .1);
+  --pz-stone-rim: 0 0 0 2.5px rgb(0 0 0 / .5), 0 0 0 3.5px rgb(255 255 255 / .16);
+  --pz-stone-rim-hover: 0 0 0 2.5px rgb(0 0 0 / .5), 0 0 0 3.5px rgb(255 255 255 / .3);
+  /* the Prism gradient on a dark page: the same seven hues, a step lighter */
+  --pz-p1: #c79aff; --pz-p2: #94a4ff; --pz-p3: #74e0f4; --pz-p4: #86ea96; --pz-p5: #f8e67a; --pz-p6: #ffb07a; --pz-p7: #ff8f8f;
+  --pz-tint: 30%;
+  --pz-comb: repeating-linear-gradient(96deg, transparent 0 3px, rgb(0 0 0 / .26) 3px 4px, transparent 4px 8px, rgb(0 0 0 / .14) 8px 9px, transparent 9px 11px);
+  --pz-good: #5fd6a0; --pz-good-bg: rgb(95 214 160 / .14);
+  --pz-warn: #ecb955; --pz-warn-bg: rgb(236 185 85 / .14); --pz-warn-2: #ecb955;
+  --pz-bad: #ff8590; --pz-bad-bg: rgb(255 133 144 / .15);
+  --pz-info: #93b4ff; --pz-info-bg: rgb(147 180 255 / .15);
+  --pz-av0: #1f2c52; --pz-av0-ink: #b3c6ff; --pz-av1: #17392f; --pz-av1-ink: #8fe0c6; --pz-av2: #2d2552; --pz-av2-ink: #c9b8ff;
+  --pz-av3: #1a3826; --pz-av3-ink: #9be0b6; --pz-av4: #40300f; --pz-av4-ink: #f2c888; --pz-av5: #47202a; --pz-av5-ink: #ffb3ba;
+  --x-subtle: #121316; --x-muted: #1c1d22; --x-muted-2: #25272d;
+  --x-brand-hover: #dcdee3; --x-brand-50: #1c1d22; --x-brand-100: #25272d; --x-brand-200: #34363e;
+  --x-accent-hover: #dfe1e6; --x-accent-press: #ffffff;
+  --x-ai-100: #1c1d22; --x-ai-200: #2b2d34;
+}
+
+/* ============================== base ============================== */
+:where([data-ds="prism"]) :where(button) { border: 0; background: none; color: inherit; }
+:where([data-ds="prism"]) :where(input, textarea) { border: 0; background: none; outline: none; color: inherit; }
+:where([data-ds="prism"]) :where(a) { color: inherit; }
+
+[data-ds="prism"] {
+  .page, .workspace, .lb-canvas { background: var(--pz-canvas); }
+  ::selection { background: rgba(96, 165, 250, .28); }
+  .ic.lu { stroke-width: 1.6; }
+  .ic-xs.lu { stroke-width: 2; }
+  .ic.rd { fill: currentColor; }
+
+  :focus-visible { outline: none; }
+  :is(.btn, .link, .tab, .tabbar-item, .qa, .menu-item, .sn-item, .sn-app, .pager-btn, .cb, .rb, .tg, .acc-head, .tree-row, .lt-link, .crumb, .step, .seg-item, .tgroup-item, .cal-day, .lbox-opt, .ocard, .card.is-interactive, .ai-fb, .chip):focus-visible { outline: 2px solid var(--pz-ink); outline-offset: 2px; }
+
+  /* ---------- type: light and large for numbers and titles, plain for the rest ---------- */
+  :is(.kpi-hero, .headline-value) { font-size: 40px; line-height: 44px; font-weight: 300; letter-spacing: -.04em; color: var(--pz-ink); font-variant-numeric: tabular-nums; }
+  .headline-value { font-size: 34px; line-height: 40px; }
+  :is(.lb-title, .phead-title) { font-size: 24px; line-height: 30px; font-weight: 300; letter-spacing: -.025em; color: var(--pz-ink); }
+  :is(.dlg-title, .wiz-title, .fm-title, .ehead-title, .sp-title h4) { font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -.015em; color: var(--pz-ink); margin: 0; }
+  :is(.viz-title, .group-title, .card-title, .sn-title, .popcard-title, .tour-title, .xcard-title, .acc-title, .wiz-h, .fm-panel-title, .ocard-title, .alert-title, .state-title, .step-title, .drop-title, .tip-title, .file-name, .av-name, .trend-item) { font-weight: 600; letter-spacing: -.008em; color: var(--pz-text); }
+  :is(.viz-desc, .group-desc, .card-sub, .card-body, .popcard-text, .tour-text, .xcard-text, .acc-sub, .acc-body, .state-desc, .step-desc, .drop-hint, .file-meta, .dt-sub, .lt-sub, .kpi-cmp, .kpi-sub, .field-msg, .menu-desc, .phead-desc, .ai-time, .lb-updated, .local-note, .tbl-foot, .ocard-meta, .mlist-empty, .lbox-empty, .progress-meta, .sp-disclaimer, .fm-bulk-help, .lt-foot, .pager-range, .slider-value, .field-count, .trend-count, .tree-meta, .ax-t, .slider-mark) { color: var(--pz-text-3); }
+  /* small labels: quiet mono capitals, the one technical note in the system */
+  :is(.sn-sec-label, .tot-label, .cp-hex-label, .fm-preview-label, .menu-group, .lbox-group, .ai-block-label, .dlg-eyebrow, .wiz-eyebrow, .divider-label, .cal-wd, .msg-group-title, .tbl th, .dt th, .lt-th, .tour-count) {
+    font-family: var(--pz-mono); font-size: 10px; line-height: 14px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--pz-text-3);
+  }
+  :is(.field-label, .slider-label, .fm-bulk-label) { font-weight: 600; color: var(--pz-text); }
+  .field-label { font-size: 13px; line-height: 18px; }
+  .field-label small, .field-label .field-opt { font-weight: 400; color: var(--pz-text-4); }
+  .field-msg.is-error, .file-err { color: var(--pz-bad); }
+  /* A link is marked by a row of dots, not a ruled line (a solid underline read as dated). */
+  .link { color: var(--pz-ink); font-weight: 600; text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-color: var(--pz-text-4); transition: text-decoration-color .15s; }
+  .link:hover { text-decoration-color: currentColor; }
+  .link-muted { color: var(--pz-text-3); font-weight: 400; }
+  .link.is-disabled { opacity: .4; pointer-events: none; }
+  .link .ic { width: 14px; height: 14px; color: var(--pz-text-4); }
+  :is(.divider, .menu-divider, .group-divider, .fm-sep, .ehead-div, .wiz-div, .lb-divider, .lb-divider-actions) { background: var(--pz-line); }
+  .divider-label { background: var(--pz-canvas); }
+  .divider-label::before, .divider-label::after { background: var(--pz-line); }
+
+  /* ============================== actions ============================== */
+  .btn { border-radius: 999px; font-weight: 600; letter-spacing: -.005em; overflow: hidden; transition: background-color .15s var(--pz-ease), box-shadow .2s var(--pz-ease), transform .12s var(--pz-ease), color .15s; }
+  .btn-m:not(.btn-icon) { padding: 0 14px; }
+  .btn .ic { width: 16px; height: 16px; }
+  .btn-icon .ic { width: 17px; height: 17px; }
+  .btn-xs .ic, .btn-s .ic { width: 15px; height: 15px; }
+  .btn .btn-trail { width: 14px; height: 14px; opacity: .55; margin-left: -2px; }
+  .btn:active:not(:disabled) { transform: scale(.98); }
+
+  /* The buttons that matter are a stone set in clear glass, not flat pills: the main action,
+     and the AI button (marked by the gem). The stone and its rim are tokens (--pz-stone...):
+     obsidian on a light page, clear quartz on a dark one. Around it sits a rim of clear glass,
+     which is a breath of space and a hairline.
+     system/js/light.js draws light inside them: under the pointer the stone lights from
+     within and the light follows the pointer; pressed, a point of light runs to the nearer
+     end and is taken in. Nothing shows outside the button. Other buttons get the press only,
+     and only faintly. */
+  :is(.btn-primary, .btn-ai) { position: relative; isolation: isolate; overflow: hidden; color: var(--pz-stone-ink); background: var(--pz-stone);
+    box-shadow: var(--pz-stone-in), var(--pz-stone-rim);
+    transition: transform .12s var(--pz-ease), box-shadow .25s var(--pz-ease); }
+  :is(.btn-primary, .btn-ai):is(:hover, .is-hover):not(:disabled) { box-shadow: var(--pz-stone-in-hover), var(--pz-stone-rim-hover); }
+  :is(.btn-primary, .btn-ai):disabled { box-shadow: none; }
+  /* Clear glass: it stays white. Its edge firms up under the pointer; the light it throws is
+     drawn beside it by system/js/light.js. */
+  .btn-secondary { background: var(--pz-control); color: var(--pz-text); box-shadow: var(--pz-lift-1); }
+  .btn-secondary:is(:hover, .is-hover):not(:disabled), .btn-secondary.is-open { box-shadow: inset 0 0 0 1px var(--pz-line-2), 0 1px 2px rgb(var(--pz-sh) / .05); }
+  .btn-secondary.is-pressed { background: var(--pz-fill); }
+  .btn-tertiary { color: var(--pz-text-2); }
+  .btn-tertiary:hover:not(:disabled), .btn-tertiary.is-open, .btn-tertiary.is-pressed { background: var(--pz-fill-2); color: var(--pz-ink); }
+  .btn-ai.is-running .ic { animation: pz-breathe 1.8s ease-in-out infinite; }
+  .btn:disabled { opacity: .38; box-shadow: none; }
+  .btn-secondary:disabled { box-shadow: inset 0 0 0 1px var(--pz-line); }
+  .btn.is-loading { color: transparent; }
+  .btn.is-loading::after { border-color: var(--pz-ink); border-right-color: transparent; }
+  :is(.btn-primary, .btn-ai).is-loading::after { border-color: var(--pz-stone-ink); border-right-color: transparent; }
+  .splitbtn { gap: 1px; }
+  /* two halves of one stone: no glass rim between them */
+  .splitbtn > :is(.btn-primary, .btn-ai), .splitbtn > :is(.btn-primary, .btn-ai):hover:not(:disabled) { box-shadow: var(--pz-stone-in); }
+  .splitbtn > .btn:first-child { border-radius: 999px 4px 4px 999px; }
+  .splitbtn > .split-chev { border-radius: 4px 999px 999px 4px; padding: 0 8px 0 6px; }
+  .tgroup { padding: 3px; gap: 2px; border-radius: 999px; background: var(--pz-fill-2); }
+  .tgroup-item { border-radius: 999px; color: var(--pz-text-3); font-weight: 600; transition: background-color .15s, color .15s; }
+  .tgroup-item:hover { color: var(--pz-ink); }
+  .tgroup-item[aria-pressed="true"] { background: var(--pz-raise); color: var(--pz-ink); box-shadow: var(--pz-lift-1); }
+  .oncolor { padding: 10px 12px 10px 16px; border-radius: var(--pz-r-xl); background: var(--pz-ink); color: var(--pz-on-ink); }
+  .oncolor .btn-primary { background: var(--pz-on-ink); color: var(--pz-ink); box-shadow: none; }
+  .oncolor .btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--pz-on-ink) 92%, var(--pz-ink)); }
+  .oncolor .btn-tertiary { color: color-mix(in srgb, var(--pz-on-ink) 72%, transparent); }
+  .oncolor .btn-tertiary:hover:not(:disabled) { color: var(--pz-on-ink); background: color-mix(in srgb, var(--pz-on-ink) 12%, transparent); }
+
+  /* ============================== fields ============================== */
+  :is(.input, .select, .tarea, .mselect, .tagsin, .numin, .mention-box, .rte, .fm-bulk, .cp-hex-input) { background: var(--pz-control); border-radius: var(--pz-r); box-shadow: inset 0 0 0 1px var(--pz-line-2); color: var(--pz-text); font-size: 14px; transition: box-shadow .16s var(--pz-ease), background-color .16s; }
+  :is(.input, .nav-search) input, .tarea, .sp-input, .tagsin input, .mselect input { font: inherit; font-size: 14px; color: var(--pz-text); }
+  :is(.input, .nav-search, .tagsin, .mselect) input::placeholder, .tarea::placeholder, .sp-input::placeholder, .fm-bulk::placeholder { color: var(--pz-text-4); }
+  :is(.input-ic, .select-chev, .mselect-chev, .nav-search-ic, .input-unit) { color: var(--pz-text-3); }
+  .tarea { padding: 8px 12px; resize: vertical; }
+  :is(.input.is-hover, .input:hover, .select:hover, .mselect:hover, .tarea:hover):not(:focus-within):not(.is-open):not(.is-focus):not(.is-disabled):not(.is-error) { box-shadow: inset 0 0 0 1px rgb(var(--pz-k) / .26); }
+  :is(.input:focus-within, .input.is-focus, .select.is-open, .tarea:focus, .mselect.is-open, .mselect:focus-within, .tagsin:focus-within, .mention-box:focus, .rte:focus-within, .fm-bulk:focus, .cp-hex-input:focus-within, .numin:focus-within) { box-shadow: inset 0 0 0 1.5px var(--pz-ink), 0 0 0 4px rgb(var(--pz-k) / .06); }
+  :is(.input, .select, .tarea, .mselect).is-error { box-shadow: inset 0 0 0 1.5px var(--pz-bad), 0 0 0 4px rgba(208, 39, 59, .08); }
+  :is(.input, .select, .tarea, .mselect).is-disabled, .field.is-disabled :is(.input, .select) { background: var(--pz-fill); box-shadow: none; color: var(--pz-text-4); }
+  .input.is-readonly { background: none; box-shadow: none; padding-left: 0; }
+  .nav-search { background: var(--pz-fill-2); border-radius: 999px; color: var(--pz-text); transition: background-color .16s, box-shadow .16s; }
+  .nav-search:hover { background: var(--pz-fill-3); }
+  .nav-search:focus-within { background: var(--pz-control); box-shadow: inset 0 0 0 1.5px var(--pz-ink), 0 0 0 4px rgb(var(--pz-k) / .06); }
+  .numin button { color: var(--pz-text-3); }
+  .numin button:hover { color: var(--pz-ink); }
+  .drop { border-radius: var(--pz-r-xl); background: var(--pz-fill); box-shadow: inset 0 0 0 1px var(--pz-line); transition: background-color .15s, box-shadow .15s; }
+  .drop:hover { background: var(--pz-fill-2); }
+  .drop.is-over { background: var(--pz-control); box-shadow: inset 0 0 0 1.5px var(--pz-ink); }
+  :is(.drop-ic, .file-ic, .dlg-ic, .xcard-ic) { border-radius: 50%; background: var(--pz-fill-2); color: var(--pz-ink); }
+  .file-row { border-radius: var(--pz-r-l); background: var(--pz-control); box-shadow: var(--pz-lift-1); }
+  .inedit { border-radius: var(--pz-r-s); color: var(--pz-ink); }
+  .inedit:hover { background: var(--pz-fill-2); }
+  .inedit:focus { background: var(--pz-control); box-shadow: inset 0 0 0 1.5px var(--pz-ink), 0 0 0 4px rgb(var(--pz-k) / .06); }
+  .inedit.is-xl { font-size: 24px; line-height: 30px; font-weight: 300; letter-spacing: -.025em; }
+  .rte-bar { box-shadow: inset 0 -1px 0 var(--pz-line); }
+  .rte-btn { border-radius: var(--pz-r-xs); color: var(--pz-text-2); }
+  .rte-btn:hover, .rte-btn[aria-pressed="true"] { background: var(--pz-fill-2); color: var(--pz-ink); }
+  .swatch-btn { border-radius: 999px; background: var(--pz-control); box-shadow: var(--pz-lift-1); color: var(--pz-text); }
+  :is(.swatch, .cp-block, .cp-selected) { border-radius: 50%; }
+  .cp-block.is-picked { box-shadow: 0 0 0 2px var(--pz-surface), 0 0 0 3.5px var(--pz-ink); }
+
+  /* ---------- choosing ---------- */
+  .cb, .rb, .tg { color: var(--pz-text); }
+  .cb-box { border-radius: 5px; background: var(--pz-control); box-shadow: inset 0 0 0 1.5px var(--pz-line-2); color: var(--pz-on-ink); transition: background-color .14s var(--pz-ease), box-shadow .14s; }
+  .cb:hover .cb-box { box-shadow: inset 0 0 0 1.5px rgb(var(--pz-k) / .34); }
+  .cb.is-checked .cb-box, .cb.is-mixed .cb-box { background: var(--pz-ink); box-shadow: none; }
+  /* the tick is always the colour of what is written on ink (white in light mode, ink in dark), whatever it sits in */
+  .cb-box .cb-tick { width: 12px; height: 12px; stroke-width: 3 !important; color: var(--pz-on-ink); stroke: var(--pz-on-ink); fill: none; }
+  .cb-dash { background: var(--pz-on-ink); border-radius: 1px; }
+  .cb.is-error .cb-box { box-shadow: inset 0 0 0 1.5px var(--pz-bad); }
+  :is(.cb, .rb, .tg).is-disabled { opacity: .4; cursor: default; }
+  .rb-dot { border-radius: 50%; background: var(--pz-control); box-shadow: inset 0 0 0 1.5px var(--pz-line-2); transition: box-shadow .16s var(--pz-ease); }
+  .rb:hover .rb-dot { box-shadow: inset 0 0 0 1.5px rgb(var(--pz-k) / .34); }
+  .rb.is-checked .rb-dot { box-shadow: inset 0 0 0 5px var(--pz-ink); }
+  .rb.is-checked .rb-dot::after { display: none; }
+  .tg-track { border-radius: 999px; background: var(--pz-fill-3); transition: background-color .2s var(--pz-ease); }
+  .tg.is-on .tg-track { background: var(--pz-ink); }
+  .tg.is-on .tg-thumb { background: var(--pz-on-ink); }
+  .tg-thumb { border-radius: 50%; background: var(--pz-thumb); box-shadow: 0 1px 2px rgb(var(--pz-sh) / .25); transition: transform .3s var(--pz-spring); }
+  .tg-label { color: var(--pz-text); }
+  .tg-info { color: var(--pz-text-4); }
+  :is(.seg, .fm-tabs, .switcher) { border-radius: 999px; background: var(--pz-fill-2); }
+  :is(.seg-item, .fm-tab, .switcher-opt) { border-radius: 999px; color: var(--pz-text-3); font-weight: 600; transition: color .15s; }
+  :is(.seg-item, .fm-tab, .switcher-opt):hover, .seg-item.is-selected, .fm-tab.is-selected, .switcher-opt.is-active { color: var(--pz-ink); }
+  :is(.seg-hl, .switcher-hl, .fm-tab.is-selected) { border-radius: 999px; background: var(--pz-raise); box-shadow: var(--pz-lift-1); transition: transform .36s var(--pz-spring); }
+  .range::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: linear-gradient(var(--pz-ink), var(--pz-ink)) 0 0 / var(--p, 50%) 100% no-repeat, var(--pz-fill-3); }
+  .range::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgb(var(--pz-k) / .1), 0 2px 6px rgb(var(--pz-sh) / .18); transition: transform .15s var(--pz-spring); }
+  .range:hover::-webkit-slider-thumb { transform: scale(1.1); }
+  .range:disabled { opacity: .4; }
+  .slider-mark::before { background: var(--pz-text-4); }
+
+  /* ---------- rows you pick from ---------- */
+  :is(.lbox-opt, .mlist-row, .tree-row, .views-item, .views-action, .fm-row, .fm-rail-item, .menu-item) { border-radius: var(--pz-r-s); color: var(--pz-text); transition: background-color .1s; }
+  :is(.lbox-opt, .mlist-row, .tree-row, .views-item, .views-action, .fm-row, .fm-rail-item, .menu-item):is(:hover, .is-hover, .is-active) { background: var(--pz-fill-2); }
+  :is(.lbox-opt, .menu-item, .views-item).is-selected { font-weight: 600; }
+  :is(.lbox-opt, .menu-item, .views-action).is-disabled { opacity: .4; cursor: default; background: none; }
+  :is(.tree-row.is-selected, .fm-rail-item.is-selected) { background: var(--pz-fill-2); font-weight: 600; }
+  :is(.tree-ic, .tree-chev, .mlist-handle, .menu-ic, .menu-sub, .views-act-ic, .lbox-opt .ic) { color: var(--pz-text-3); }
+  :is(.menu-tick, .views-tick) { color: var(--pz-ink); }
+  .menu-kbd { color: var(--pz-text-4); font-size: 12px; }
+  .menu-item.is-danger, .menu-item.is-danger .menu-ic { color: var(--pz-bad); }
+  .mlist-add { color: var(--pz-text-2); font-weight: 600; box-shadow: inset 0 1px 0 var(--pz-line); }
+  .mlist-add:hover { color: var(--pz-ink); }
+  .cal-title { font-weight: 600; color: var(--pz-ink); }
+  .cal-nav { border-radius: 50%; color: var(--pz-text-3); }
+  .cal-nav:hover { background: var(--pz-fill-2); color: var(--pz-ink); }
+  .cal-day { border-radius: 50%; color: var(--pz-text); font-variant-numeric: tabular-nums; }
+  .cal-day:hover:not(.is-selected):not(.is-start):not(.is-end):not(.is-disabled):not(.is-blank) { background: var(--pz-fill-2); }
+  .cal-day.is-other, .cal-day.is-disabled { color: var(--pz-text-4); }
+  .cal-day.is-today { box-shadow: inset 0 0 0 1.5px var(--pz-line-2); font-weight: 600; }
+  :is(.cal-day.is-selected, .cal-day.is-start, .cal-day.is-end) { background: var(--pz-ink); color: var(--pz-on-ink); font-weight: 600; }
+  .cal-day.is-range:not(.is-start):not(.is-end) { background: var(--pz-fill-2); border-radius: 0; }
+  .cal-foot { box-shadow: inset 0 1px 0 var(--pz-line); }
+
+  /* ============================== small things ============================== */
+  .chip { border-radius: 999px; cursor: pointer; transition: background-color .15s, box-shadow .15s; }
+  .chip-filter { background: var(--pz-control); color: var(--pz-text-2); box-shadow: var(--pz-lift-1); }
+  .chip-filter:is(:hover, .is-hover) { box-shadow: inset 0 0 0 1px var(--pz-line-2), 0 1px 2px rgb(var(--pz-sh) / .05); color: var(--pz-ink); }
+  :is(.chip-chev, .chip-lead, .chip-x, .chip-clear) { color: var(--pz-text-3); }
+  :is(.chip-filter.is-set, .chip-preview) { background: var(--pz-fill-2); box-shadow: none; color: var(--pz-text-2); }
+  .chip-value { font-weight: 600; color: var(--pz-ink); }
+  .chip-filter.is-set .chip-text::after { content: ":"; }
+  :is(.chip-x, .chip-clear) { border-radius: 50%; }
+  :is(.chip-x, .chip-clear):hover { background: var(--pz-fill-3); color: var(--pz-ink); }
+  .chip-input { border-radius: 999px; background: var(--pz-fill-2); color: var(--pz-text); font-weight: 600; }
+  .chip-input.is-selected { background: var(--pz-ink); color: var(--pz-on-ink); }
+  .chip-input.is-selected .chip-x { color: color-mix(in srgb, var(--pz-on-ink) 70%, transparent); }
+  .chip-input.is-disabled { opacity: .4; }
+  :is(.tag, .lt-tag) { border-radius: 999px; background: var(--pz-fill-2); color: var(--pz-text-2); font-weight: 600; }
+  .tok { border-radius: var(--pz-r-xs); background: var(--pz-fill-2); color: var(--pz-text); }
+  :is(.tok-ic, .tok-svg, .tok-meta, .tok-sub) { color: var(--pz-text-3); }
+  .tok.is-error { background: var(--pz-bad-bg); color: var(--pz-bad); }
+  .tok-keyword { background: none; box-shadow: inset 0 0 0 1px var(--pz-line); color: var(--pz-text-3); }
+  .idchip { border-radius: var(--pz-r-xs); background: var(--pz-ink); color: var(--pz-on-ink); font-family: var(--pz-mono); font-size: 11px; }
+  .kbd { border-radius: 5px; background: var(--pz-fill-2); color: var(--pz-text-3); font-size: 11px; }
+  .nav-search .kbd { background: var(--pz-control); box-shadow: inset 0 0 0 1px var(--pz-line); }
+  .mention { border-radius: var(--pz-r-xs); background: var(--pz-fill-2); color: var(--pz-ink); font-weight: 600; }
+  .tabbar-count { border-radius: 999px; background: var(--pz-fill-2); color: var(--pz-text-3); font-weight: 600; }
+  /* status: a soft tint and a dot */
+  :is(.pill, .tag-sq) { border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--pz-fill-2); color: var(--pz-text-2); }
+  .tag-sq { border-radius: var(--pz-r-xs); }
+  :is(.pill, .tag-sq).tone-success { background: var(--pz-good-bg); color: var(--pz-good); }
+  :is(.pill, .tag-sq).tone-warning { background: var(--pz-warn-bg); color: var(--pz-warn); }
+  :is(.pill, .tag-sq).tone-error { background: var(--pz-bad-bg); color: var(--pz-bad); }
+  :is(.pill, .tag-sq).tone-info { background: var(--pz-info-bg); color: var(--pz-info); }
+  .pill-dot { border-radius: 50%; background: currentColor; }
+  :is(.pill.tone-ai, .badge-new) { background: var(--pz-control); color: var(--pz-ink); box-shadow: var(--pz-lift-1); }
+  .pill.tone-ai .pill-dot { background: var(--pz-ink); }
+  .badge:not(.badge-new) { border-radius: 999px; background: var(--pz-ink); color: var(--pz-on-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  :is(.badge-alert, .badge-dot):not(.badge-new) { background: var(--pz-bad); }
+  .badge-neutral:not(.badge-new) { background: var(--pz-fill-3); color: var(--pz-text-2); }
+  .badge-brand:not(.badge-new) { background: var(--pz-info); }
+  .badge-new { border-radius: 999px; font-weight: 600; }
+  .badge-on > .badge { box-shadow: 0 0 0 2px var(--pz-canvas); }
+  :is(.av, .avatar, .lt-avatar) { border-radius: 50%; background: var(--pz-fill-3); color: var(--pz-text-2); font-weight: 600; text-transform: uppercase; }
+  :is(.av.c0, .lt-avatar.is-blue) { background: var(--pz-av0); color: var(--pz-av0-ink); }
+  :is(.av.c1, .lt-avatar.is-teal, .avatar) { background: var(--pz-av1); color: var(--pz-av1-ink); }
+  :is(.av.c2, .lt-avatar.is-purple) { background: var(--pz-av2); color: var(--pz-av2-ink); }
+  :is(.av.c3, .lt-avatar.is-green) { background: var(--pz-av3); color: var(--pz-av3-ink); }
+  :is(.av.c4, .lt-avatar.is-orange) { background: var(--pz-av4); color: var(--pz-av4-ink); }
+  .av.c5 { background: var(--pz-av5); color: var(--pz-av5-ink); }
+  .av img { border-radius: 50%; }
+  .av.is-disabled { opacity: .45; }
+  .av-badge { border-radius: 999px; background: var(--pz-ink); color: var(--pz-on-ink); font-weight: 600; box-shadow: 0 0 0 2px var(--pz-canvas); }
+  .av-badge.is-dot { background: var(--pz-text-4); }
+  .av-badge.is-online { background: #22c55e; }
+  .av-name small { color: var(--pz-text-3); font-weight: 400; }
+  .av-group .av { box-shadow: 0 0 0 2px var(--pz-canvas); }
+  .av-more { background: var(--pz-control); color: var(--pz-text-2); box-shadow: 0 0 0 2px var(--pz-canvas), inset 0 0 0 1px var(--pz-line-2); }
+
+  /* ============================== surfaces ============================== */
+  /* White, round, and lifted by soft ambient light. No visible border. */
+  :is(.card, .ocard, .tile-viz, .tile-inner, .answer, .xcard, .tbl-scroll, .dt, .lt-table, .mlist, .splitpane, .trend, .ehead, .menu-card, .lbox, .cal) { background: var(--pz-surface); border-radius: var(--pz-r-xl); box-shadow: var(--pz-lift-2); }
+  .tile-inner { border-radius: var(--pz-r-l); box-shadow: var(--pz-lift-1); }
+  :is(.card.is-interactive, .ocard) { cursor: pointer; transition: transform .3s var(--pz-ease), box-shadow .3s var(--pz-ease); }
+  :is(.card.is-interactive, .ocard):hover { transform: translateY(-1px); box-shadow: var(--pz-lift-3); }
+  .card.is-selected { box-shadow: inset 0 0 0 1.5px var(--pz-ink), 0 14px 32px -18px rgb(var(--pz-sh) / .14); }
+  .card.is-disabled { opacity: .5; }
+  :is(.card-foot, .ans-foot, .dlg-foot, .fm-footer, .popcard-foot, .tour-foot, .lt-foot) { box-shadow: inset 0 1px 0 var(--pz-line-soft); }
+  .ocard-thumb { background: var(--pz-fill); border-radius: var(--pz-r-xl) var(--pz-r-xl) 0 0; }
+  .ocard-thumb > i, .pg-mini-bars > i { background: var(--pz-fill-3); border-radius: 3px 3px 0 0; }
+  .ocard-thumb > i:nth-child(2n), .pg-mini-bars > i:nth-child(3) { background: var(--pz-ink); }
+  .ocard-title .ic { color: var(--pz-text-3); }
+  .acc.is-cards .acc-item { background: var(--pz-surface); border-radius: var(--pz-r-l); box-shadow: var(--pz-lift-1); }
+  /* Groups hold tiles with space, not with a box. */
+  .tile-group { background: none; }
+  .tile-note { background: none; }
+  .note-h2 b { font-family: var(--pz-mono); font-size: 11px; font-weight: 400; letter-spacing: .12em; color: var(--pz-text-4); }
+  /* tables: hairlines, quiet headers */
+  :is(.tbl th, .dt th, .lt-th) { box-shadow: inset 0 -1px 0 var(--pz-line); text-align: left; background: none; }
+  :is(.tbl th, .dt th, .lt-th):is(.is-sorted, .is-on, :hover) { color: var(--pz-ink); }
+  :is(.tbl td, .dt td, .lt-td) { box-shadow: inset 0 -1px 0 var(--pz-line-soft); color: var(--pz-text); }
+  /* Prism keeps the 44px row it was approved with (Minimal UI moved to 36, which the base sheet carries) */
+  .dt td { height: 44px; }
+  :is(.tbl tbody tr, .dt tbody tr, .lt-row):hover :is(td, .lt-td) { background: var(--pz-fill); }
+  :is(.dt tbody tr.is-selected td, .lt-row.is-on .lt-td) { background: var(--pz-fill-2); }
+  :is(.dt-muted, .lt-person-name, .lt-td-num, .lt-range) { color: var(--pz-text-2); }
+  :is(.dt-name, .lt-name-main, .lt-link) { color: var(--pz-text); font-weight: 600; text-decoration: none; }
+  .lt-link:hover { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-color: var(--pz-text-3); }
+  :is(.dt-name .ic, .lt-type-ic, .dt-sort, .lt-sort, .th-sort) { color: var(--pz-text-3); }
+  :is(.lt-badge, .lt-verified-ic, .lb-badge) { color: var(--pz-info); }
+  :is(.dt-star, .lt-fav) { color: var(--pz-text-4); }
+  :is(.dt-star.is-on, .lt-fav.is-on, .meta-btn.is-on) { color: #d49a00; }
+  :is(.dt-star.is-on, .lt-fav.is-on, .meta-btn.is-on) .ic { fill: #fcc838; }
+  .lt-pg-num { border-radius: var(--pz-r-s); color: var(--pz-text-2); }
+  .lt-pg-num:hover { background: var(--pz-fill-2); }
+  .lt-pg-num.is-on { background: var(--pz-ink); color: var(--pz-on-ink); }
+  .lt-more { border-radius: 50%; }
+  .kpi-delta { border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; padding: 1px 8px 1px 6px; }
+  .kpi-delta.is-good { background: var(--pz-good-bg); color: var(--pz-good); }
+  .kpi-delta.is-bad { background: var(--pz-bad-bg); color: var(--pz-bad); }
+  .kpi-base { color: var(--pz-text-4); }
+  .kpi-analyze { color: var(--pz-text-2); font-weight: 600; }
+  .kpi-analyze::after { content: "\2192"; margin-left: 4px; color: var(--pz-text-4); transition: transform .2s var(--pz-spring); display: inline-block; }
+  .kpi-analyze:hover::after { transform: translateX(3px); }
+  .lg-item { color: var(--pz-text-2); cursor: pointer; }
+  .lg-item.is-off { opacity: .4; }
+  /* a facet, Prism's own mark, wherever a chart needs a mark */
+  .lg-swatch { width: 7px; height: 7px; border-radius: 1.5px; transform: rotate(45deg); }
+  .hc-tip { padding: 8px 12px; min-width: 150px; font-family: var(--pz-font); }
+  .hc-tip-head { font-size: 12px; color: var(--pz-text-3); margin-bottom: 4px; }
+  .hc-tip-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--pz-text-2); }
+  .hc-dot { width: 7px; height: 7px; border-radius: 1.5px; transform: rotate(45deg); flex: 0 0 auto; }
+  .hc-v { margin-left: auto; padding-left: 12px; font-weight: 600; color: var(--pz-ink); font-variant-numeric: tabular-nums; }
+  .ax-caret { opacity: 0; }
+  /* Highcharts writes a font on every label it draws: they follow the system's face too */
+  :is(.highcharts-container, .highcharts-container text, .highcharts-container span) { font-family: var(--pz-font) !important; }
+
+  /* ---------- floating layers: frosted glass ---------- */
+  :is(.popover-menu .menu, .popover .lbox, .popover .cal, .popcard, .tour, .popover-views, .popover-cp .cp, .hc-tip) { background: var(--pz-glass); border-radius: var(--pz-r-l); box-shadow: inset 0 0 0 1px var(--pz-glass-edge), var(--pz-lift-3); -webkit-backdrop-filter: var(--pz-frost); backdrop-filter: var(--pz-frost); }
+  :is(.popcard-x, .tour-x, .dlg-x, .alert-x, .toast-x) { border-radius: 50%; color: var(--pz-text-3); }
+  :is(.popcard-x, .tour-x, .dlg-x, .alert-x):hover { background: var(--pz-fill-2); color: var(--pz-ink); }
+  .tip { border-radius: var(--pz-r-s); background: var(--pz-glass-dark); color: #fff; padding: 5px 9px; font-size: 12px; line-height: 16px; font-weight: 600; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: opacity .12s; }
+  .tip.is-rich { padding: 8px 10px; }
+  .tip-title { color: #fff; }
+  .tip-arrow { display: none; }
+  /* A toast is frosted glass, like the menus but clearer: what is under it shows through,
+     blurred, and its rim catches a little light. (It was a dark layer so dense it read as solid.) */
+  .toast { border-radius: 999px; background: var(--pz-frost-body); color: var(--pz-ink); padding: 10px 16px; font-size: 13px; line-height: 18px; font-weight: 500; box-shadow: var(--pz-frost-rim); -webkit-backdrop-filter: blur(22px) saturate(1.9); backdrop-filter: blur(22px) saturate(1.9); }
+  .toast-hl { border-radius: var(--pz-r-xl); width: 420px; }
+  .toast-ic { color: var(--pz-text-2); }
+  .toast.tone-success .toast-ic { color: var(--pz-good); }
+  .toast.tone-warning .toast-ic { color: var(--pz-warn-2); }
+  .toast.tone-error .toast-ic { color: var(--pz-bad); }
+  :is(.toast-act, .hl-stop) { border-radius: 999px; background: var(--pz-fill-2); color: var(--pz-ink); font-weight: 600; box-shadow: none; }
+  :is(.toast-act, .hl-stop):hover { background: var(--pz-fill-3); }
+  .toast-x { color: var(--pz-text-3); }
+  .toast-x:hover { background: var(--pz-fill-2); color: var(--pz-ink); }
+  .hl { display: flex; align-items: center; gap: 16px; }
+  .hl-main { flex: 1 1 auto; }
+  .hl-msg { font-weight: 600; }
+  .hl-pct { font-weight: 400; color: var(--pz-text-3); }
+  .hl-bar { height: 3px; margin-top: 8px; border-radius: 999px; background: var(--pz-fill-3); overflow: visible; }
+  .hl-fill { height: 100%; width: 0; border-radius: 999px; background: var(--pz-ink); transition: width .25s var(--pz-ease); }
+  :is(.modal-overlay, .spotter-overlay) { background: var(--pz-veil); -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3); }
+  .sidenav-scrim { display: none; }
+  :is(.modal, .drawer) { background: var(--pz-float); border-radius: var(--pz-r-2xl); box-shadow: var(--pz-lift-3); }
+  .modal.is-inline { box-shadow: var(--pz-lift-2); }
+  .drawer { border-radius: var(--pz-r-2xl) 0 0 var(--pz-r-2xl); }
+  :is(.dlg-head, .fm-header, .sp-header, .wiz-bar) { box-shadow: inset 0 -1px 0 var(--pz-line-soft); }
+  .fm-rail { background: var(--pz-fill); }
+  .fm-rail-item { color: var(--pz-text-2); }
+  .fm-rail-item.has-value .fm-rail-dot { background: var(--pz-ink); border-radius: 50%; }
+  .fm-list { border-radius: var(--pz-r-l); box-shadow: inset 0 0 0 1px var(--pz-line); }
+  .dlg-ic.is-danger, .state-ic.is-error { background: var(--pz-bad-bg); color: var(--pz-bad); }
+  .wiz-rail { box-shadow: inset -1px 0 0 var(--pz-line-soft); }
+
+  /* ============================== finding your way ============================== */
+  :is(.tab-label, .tabbar-item) { color: var(--pz-text-3); font-weight: 600; letter-spacing: -.005em; transition: color .15s; }
+  :is(.tab:hover .tab-label, .tab.is-selected .tab-label, .tabbar-item:hover, .tabbar-item.is-selected) { color: var(--pz-ink); }
+  :is(.tab, .tabbar-item)::after { height: 2px; border-radius: 2px; background: var(--pz-ink); transition: transform .38s var(--pz-spring); }
+  :is(.tab, .tabbar-item).is-selected::after { transform: scaleX(1); }
+  .tab::before { content: ""; position: absolute; left: 2px; right: 2px; top: 50%; height: 30px; margin-top: -15px; z-index: -1; }
+  :is(.tab, .tabbar-item)::before { border-radius: 999px; transition: background-color .15s; }
+  :is(.tab, .tabbar-item):hover:not(.is-selected)::before { background: var(--pz-fill-2); }
+  .tabbar { box-shadow: inset 0 -1px 0 var(--pz-line); }
+  .tabbar-item.is-disabled { opacity: .4; }
+  .tabbar-item .ic { color: var(--pz-text-4); }
+  .tabbar-item.is-selected .ic { color: var(--pz-ink); }
+  .tabs-scroller { position: relative; z-index: 0; }
+  .crumb { color: var(--pz-text-3); text-decoration: none; }
+  .crumb:hover { color: var(--pz-ink); }
+  .crumb-cur { color: var(--pz-ink); font-weight: 600; }
+  .crumb-sep { color: var(--pz-text-4); }
+  .pager-btn { border-radius: 50%; color: var(--pz-text-2); font-weight: 600; font-variant-numeric: tabular-nums; transition: background-color .12s; }
+  .pager-btn:hover:not(:disabled):not(.is-current) { background: var(--pz-fill-2); color: var(--pz-ink); }
+  .pager-btn.is-current { background: var(--pz-ink); color: var(--pz-on-ink); }
+  .pager-btn:disabled { color: var(--pz-text-4); }
+  .pager-gap { color: var(--pz-text-4); }
+  .pager-dot { border-radius: 999px; background: var(--pz-fill-3); transition: width .3s var(--pz-spring), background-color .2s; }
+  .pager-dot.is-current { background: var(--pz-ink); width: 18px; }
+  .step-mark { border-radius: 50%; border-color: transparent; background: var(--pz-control); box-shadow: inset 0 0 0 1.5px var(--pz-line-2); color: var(--pz-text-3); font-weight: 600; }
+  .step-mark .ic { stroke-width: 2.4; }
+  .step.is-current .step-mark { box-shadow: inset 0 0 0 1.5px var(--pz-ink); color: var(--pz-ink); }
+  .step.is-done .step-mark { background: var(--pz-ink); box-shadow: none; color: var(--pz-on-ink); }
+  .step.is-error .step-mark { background: var(--pz-bad-bg); box-shadow: inset 0 0 0 1.5px var(--pz-bad); color: var(--pz-bad); }
+  .step::after { background: var(--pz-line-2); }
+  .step.is-done::after { background: var(--pz-ink); }
+  .step-title { color: var(--pz-text-3); }
+  .step.is-current .step-title, .step.is-done .step-title { color: var(--pz-ink); }
+  .acc-head { color: var(--pz-text); }
+  .acc-item { box-shadow: inset 0 -1px 0 var(--pz-line); }
+  .acc.is-cards .acc-item { box-shadow: var(--pz-lift-1); }
+  .acc-chev { color: var(--pz-text-3); }
+  .acc-item.is-disabled { opacity: .45; }
+  .ehead-tag { font-size: 12px; font-weight: 600; color: var(--pz-warn); }
+  .splitpane-side { box-shadow: inset -1px 0 0 var(--pz-line-soft); }
+  .splitpane-handle::before { background: var(--pz-line); }
+  .splitpane-handle::after { background: var(--pz-ink); }
+
+  /* ---------- the shell: frosted, borderless ---------- */
+  /* One frame, and the page is a panel set into it. The top bar and the side navigation share
+     the frame's colour and have no lines of their own; the page is a rounded panel with a
+     hairline, inset a little from the right and the bottom. So the place where the bar, the
+     navigation and the page meet is a round corner, not a sharp one where two lines cross, and
+     the same frame holds every page whether its navigation is docked, slid over it or absent. */
+  & { background: var(--pz-shell); }
+  & > :is(.page, .workspace) { margin: 0 8px 8px; border-radius: var(--pz-r-xl); box-shadow: 0 0 0 1px var(--pz-line); }
+  .topnav { background: var(--pz-shell); box-shadow: none; }
+  .nav-burger { border-radius: 50%; color: var(--pz-text-2); }
+  .nav-burger:hover { background: var(--pz-fill-2); color: var(--pz-ink); }
+  .nav-logo { color: var(--pz-ink); }
+  .nav-logo svg { width: 24px; height: 24px; }
+  .avatar { font-size: 12px; }
+  /* The navigation is part of the frame, never a layer over the page. On the pages where the
+     product slides it over the content (the Liveboard, Spotter, Search data) it makes room
+     instead: the page panel moves over and what is in it reflows (the rules are at the end of
+     this file; RN.SYSTEMS says navPush). So it has no shadow, no scrim, and nothing under it. */
+  .sidenav { background: var(--pz-shell); box-shadow: none; }
+  .sn-hub { background: none; }
+  .sn-apps { padding: 12px 12px 8px; gap: 4px; }
+  .sn-app { border-radius: 999px; color: var(--pz-text-3); font-weight: 600; transition: background-color .15s, color .15s; }
+  .sn-app:hover { color: var(--pz-ink); }
+  .sn-app.is-selected { background: var(--pz-control); color: var(--pz-ink); box-shadow: var(--pz-lift-1); }
+  .sn-item { border-radius: var(--pz-r); color: var(--pz-text-2); text-decoration: none; transition: background-color .12s, color .12s; }
+  .sn-item:hover { background: var(--pz-fill-2); color: var(--pz-ink); }
+  .sn-item[aria-selected="true"] { background: var(--pz-control); color: var(--pz-ink); font-weight: 600; box-shadow: var(--pz-lift-1); }
+  :is(.sn-ic, .sn-ext, .sn-chev) { color: var(--pz-text-3); }
+  .sn-item[aria-selected="true"] .sn-ic { color: var(--pz-ink); }
+  .sn-sec-head { border-radius: var(--pz-r-s); }
+  /* A "New" mark is plain. The slot below is what carries the light. */
+  .sn-tag { padding: 0 7px; border-radius: 999px; background: var(--pz-control); box-shadow: var(--pz-lift-1); color: var(--pz-ink); font-size: 11px; line-height: 18px; font-weight: 600; }
+  /* The slot at the foot of the menu: the one resting place where the language shows, because
+     it is there to be noticed. A small pane of glass, a crystal in it (Prism's form), and a
+     quiet shine at its edge (system/js/prism.js keeps it lit). */
+  .sn-foot { padding: 22px 16px 20px; }
+  .sn-new { position: relative; isolation: isolate; overflow: hidden; padding: 9px 10px 9px 8px; border-radius: var(--pz-r-l); background: var(--pz-pane); box-shadow: inset 0 0 0 1px rgb(var(--pz-k) / .075); color: var(--pz-ink); }
+  /* Its light is a surface of colour, the card's own: the soft colours of the AI run flow
+     slowly under a still comb in its lower right corner, white where the light comes in,
+     and thin out toward the words. Not the prompt's picture made small (a spectrum round
+     the corner read as a heat map), and nothing to do with the crystal, which is a still picture. */
+  .sn-new::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+    background: var(--pz-comb), radial-gradient(30% 62% at 100% 100%, var(--pz-foil-core), transparent 72%), var(--pz-foil) 0 0 / 210% 210%;
+    /* Most of the card is plain. The colour is let in through an angle at the lower right
+       corner: a fan that is full along its middle and fades to either side as it turns,
+       and fades again with distance from the corner, so no edge of it can be seen. */
+    -webkit-mask: conic-gradient(from 258deg at 103% 112%, transparent 0deg, rgb(0 0 0 / .5) 12deg, #000 30deg, rgb(0 0 0 / .55) 52deg, transparent 84deg, transparent 360deg), radial-gradient(64% 128% at 100% 100%, #000 14%, rgb(0 0 0 / .6) 46%, transparent 80%);
+    -webkit-mask-composite: source-in;
+    mask: conic-gradient(from 258deg at 103% 112%, transparent 0deg, rgb(0 0 0 / .5) 12deg, #000 30deg, rgb(0 0 0 / .55) 52deg, transparent 84deg, transparent 360deg), radial-gradient(64% 128% at 100% 100%, #000 14%, rgb(0 0 0 / .6) 46%, transparent 80%);
+    mask-composite: intersect;
+    animation: pz-foil 16s ease-in-out infinite alternate; }
+  .sn-new-art { width: 38px; height: 38px; background: center / 150% no-repeat; mix-blend-mode: var(--pz-crystal-blend); }
+  .sn-new-art.has-crystal .ic { display: none; }
+  .sn-new-art .ic { width: 18px; height: 18px; }
+  .sn-new-title { font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: -.005em; }
+  .sn-new-sub { font-size: 12px; line-height: 16px; color: var(--pz-text-3); }
+  .sn-new-go { width: 14px; height: 14px; color: var(--pz-text-4); transition: transform .2s var(--pz-ease); }
+  .sn-new:hover .sn-new-go { transform: translateX(2px); color: var(--pz-ink); }
+  .lb-header { background: transparent; transition: background-color .2s, box-shadow .2s; }
+  .workspace.is-scrolled .lb-header, .workspace.filters-pinned .lb-filters { background: color-mix(in srgb, var(--pz-canvas) 82%, transparent); -webkit-backdrop-filter: var(--pz-frost); backdrop-filter: var(--pz-frost); box-shadow: 0 1px 0 var(--pz-line-soft); }
+  :is(.meta-btn, .tabs-chev) { color: var(--pz-text-3); border-radius: 50%; }
+  .view-select { border-radius: 999px; color: var(--pz-text-2); font-weight: 600; }
+  .view-select:hover { background: var(--pz-fill-2); color: var(--pz-ink); }
+  :is(.view-ic, .view-chev) { color: var(--pz-text-4); }
+
+  /* ============================== telling you things ============================== */
+  .alert { border-radius: var(--pz-r-l); background: var(--pz-fill-2); color: var(--pz-text-2); }
+  .alert.tone-info { background: var(--pz-info-bg); }
+  .alert.tone-info .alert-ic { color: var(--pz-info); }
+  .alert.tone-success { background: var(--pz-good-bg); }
+  .alert.tone-success .alert-ic { color: var(--pz-good); }
+  .alert.tone-warning { background: var(--pz-warn-bg); }
+  .alert.tone-warning .alert-ic { color: var(--pz-warn-2); }
+  .alert.tone-error { background: var(--pz-bad-bg); }
+  .alert.tone-error .alert-ic { color: var(--pz-bad); }
+  .alert.tone-neutral .alert-ic { color: var(--pz-text-3); }
+  .alert-act { border-radius: 999px; font-weight: 600; color: var(--pz-ink); }
+  .alert-act:hover { background: rgb(var(--pz-k) / .08); }
+  .progress { height: 4px; border-radius: 999px; background: var(--pz-fill-3); overflow: visible; }
+  .progress.is-s { height: 3px; }
+  .progress.is-indeterminate { overflow: hidden; }
+  .progress-fill { border-radius: 999px; background: var(--pz-ink); }
+  .progress.tone-success .progress-fill { background: var(--pz-good); }
+  .progress.tone-warning .progress-fill { background: var(--pz-warn-2); }
+  .progress.tone-error .progress-fill { background: var(--pz-bad); }
+  .progress-meta b { color: var(--pz-text-4); font-weight: 400; }
+  .segbar > i { border-radius: 999px; background: var(--pz-fill-3); }
+  .segbar > i.is-on { background: var(--pz-ink); }
+  :is(.spinner, .spin) { border-color: var(--pz-fill-3); border-top-color: var(--pz-ink); border-radius: 50%; }
+  .spin { width: 14px; height: 14px; border-width: 2px; border-style: solid; animation: pz-turn .8s linear infinite; }
+  .spinner.is-inverse { border-color: rgba(255, 255, 255, .22); border-top-color: #fff; }
+  .dots3 > i { border-radius: 50%; background: var(--pz-text-4); }
+  /* Waiting: a plain sheen crosses the placeholder. No colour: that is kept for AI. */
+  .sk { border-radius: var(--pz-r-xs); background: linear-gradient(100deg, transparent 30%, var(--pz-sheen) 50%, transparent 70%) 200% 0 / 220% 100% no-repeat, var(--pz-fill-2); animation: pz-run 1.7s linear infinite; }
+  /* AI at work, and only AI: a soft spectrum that keeps flowing through the placeholder. */
+  :is(.sk.is-ai, .ai-card .sk, .spotter-ai .sk, .msg-ai .sk, .answer .sk) { background: var(--pz-comb), var(--pz-ai) 0 0 / 300% 100%; animation: pz-ai-combed 2.6s linear infinite; }
+  :is(.progress.tone-ai .progress-fill, .hl-fill) { background: var(--pz-ai-deep) 0 0 / 300% 100%; animation: pz-ai 2.6s linear infinite; }
+  .sk-circle { border-radius: 50%; }
+  .sk-wave { fill: none; stroke: rgb(var(--pz-k) / .1); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; animation: pz-breathe 1.6s ease-in-out infinite; }
+  .sk-axis { height: 1px; background: var(--pz-line); }
+  .sk-area { -webkit-mask: linear-gradient(to bottom, #000 30%, rgba(0, 0, 0, .3)); mask: linear-gradient(to bottom, #000 30%, rgba(0, 0, 0, .3)); }
+  .sk-row { opacity: calc(1 - var(--d) * .1); }
+  .sk-bar { height: var(--h); }
+  .state-ic { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; border-radius: 50%; background: var(--pz-fill-2); color: var(--pz-text-2); }
+  .state-ic .ic { width: 20px; height: 20px; }
+  .state-title { font-size: 14px; }
+  .state-error { flex-direction: column; text-align: center; gap: 0; }
+  .ovl { background: color-mix(in srgb, var(--pz-canvas) 70%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: var(--pz-text-2); }
+  .beacon::before { background: var(--pz-ink); }
+  .beacon::after { background: rgb(var(--pz-k) / .08); border: 1px solid rgb(var(--pz-k) / .22); }
+  .tour-steps > i { width: 6px; height: 6px; border-radius: 999px; background: var(--pz-fill-3); transition: width .28s var(--pz-spring), background-color .2s; }
+  .tour-steps > i.is-on { width: 18px; background: var(--pz-ink); }
+  .tour-target.is-lit > .btn { box-shadow: 0 0 0 1.5px var(--pz-ink), 0 0 0 5px rgb(var(--pz-k) / .08); }
+
+  /* ============================== AI: where the light is ============================== */
+  /* The prompt is a pane of glass. The light it throws is drawn by system/js/light.js; this is
+     only the pane: white, one hairline for an edge, and no shadow at all, because grey under
+     light turns it muddy. */
+  :is(.sp-bar, .ai-prompt-card) { position: relative; isolation: isolate; overflow: visible; border: 0; border-radius: var(--pz-r-xl); background: var(--pz-pane); box-shadow: inset 0 0 0 1px rgb(var(--pz-k) / .085); transition: box-shadow .3s var(--pz-ease); }
+  :is(.sp-bar, .ai-prompt-card)::before { display: none; }
+  :is(.sp-bar:focus-within, .prompt .sp-bar.is-focus, .ai-prompt-card:focus-within) { box-shadow: inset 0 0 0 1px rgb(var(--pz-k) / .13); }
+  .sp-input, .ai-prompt-input { font-size: 15px; line-height: 22px; color: var(--pz-text); }
+  .ai-prompt-input::placeholder { color: var(--pz-text-4); }
+  .sp-controls .btn { height: 28px; }
+  :is(.sp-source, .ai-source) { color: var(--pz-text-2); border-radius: 999px; }
+  :is(.ai-source, .ai-plus):hover { background: var(--pz-fill-2); color: var(--pz-ink); }
+  .ai-plus { border-radius: 50%; color: var(--pz-text-3); }
+  :is(.sp-send, .ai-send) { width: 28px !important; height: 28px !important; border-radius: 50%; background: var(--pz-stone); box-shadow: var(--pz-stone-in); color: var(--pz-stone-ink); transition: transform .2s var(--pz-spring); }
+  :is(.sp-send, .ai-send):hover:not(:disabled) { transform: scale(1.06); }
+  :is(.sp-send, .ai-send) .ic { stroke-width: 2.2; }
+  /* The send button never looks switched off (a grey disc in the prompt read as broken). With
+     nothing typed it simply does nothing; it looks the same as when it will send. */
+  :is(.sp-send, .ai-send):disabled { opacity: 1; cursor: default; background: var(--pz-stone); color: var(--pz-stone-ink); box-shadow: var(--pz-stone-in); }
+  :is(.qa, .ai-pill) { border-radius: 999px; background: var(--pz-control); color: var(--pz-text-2); font-weight: 600; box-shadow: var(--pz-lift-1); transition: box-shadow .2s, color .15s; }
+  :is(.qa, .ai-pill):is(:hover, .is-hover) { background: var(--pz-control); color: var(--pz-ink); box-shadow: inset 0 0 0 1px var(--pz-line-2), 0 1px 2px rgb(var(--pz-sh) / .05); }
+  :is(.qa, .ai-pill) .ic { color: var(--pz-text-3); }
+  :is(.qa.is-ai, .ai-pill.is-active) { color: var(--pz-ink); }
+  :is(.qa.is-ai, .ai-pill.is-active) .ic { color: var(--pz-ink); }
+  .qa.is-followup { box-shadow: none; background: var(--pz-fill-2); }
+  .qa.is-followup:hover { background: var(--pz-fill-3); box-shadow: none; }
+  .qa.is-source { border-radius: var(--pz-r-xs); background: var(--pz-fill-2); box-shadow: none; font-weight: 400; }
+  .ai-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--pz-control); color: var(--pz-ink); box-shadow: var(--pz-lift-1); }
+  .xcard.is-highlight { box-shadow: inset 0 0 0 1.5px var(--pz-ink); }
+  .msg-user-text { border-radius: var(--pz-r-xl) var(--pz-r-xl) var(--pz-r-xs) var(--pz-r-xl); background: var(--pz-fill-2); padding: 9px 14px; max-width: 80%; font-size: 15px; line-height: 22px; color: var(--pz-text); }
+  .msg-user { align-items: flex-end; }
+  :is(.ai-text, .msg-text) { color: var(--pz-text); }
+  .ai-text b, .msg-text b { font-weight: 700; color: var(--pz-ink); }
+  :is(.reason-trigger, .ai-feedback) { color: var(--pz-text-3); font-weight: 600; }
+  .reason-trigger:hover { color: var(--pz-ink); }
+  .reason-chev { color: var(--pz-text-4); }
+  .reason-dot::before { background: var(--pz-fill-3); }
+  .reason-row.is-live .reason-dot::before { background: var(--pz-ink); animation: pz-pulse 1.6s ease-in-out infinite; }
+  .reason-line { background: var(--pz-line); }
+  .reason-text { color: var(--pz-text-2); }
+  .reason-text small { color: var(--pz-text-4); }
+  /* AI thinking: the words stay grey and a short run of the spectrum travels through them. */
+  :is(.thinking-text, .shimmer-text) { background-image: linear-gradient(90deg, var(--pz-text-3) 0%, var(--pz-text-3) 32%, var(--pz-p1) 39%, var(--pz-p2) 43%, var(--pz-p3) 47%, var(--pz-p4) 51%, var(--pz-p5) 55%, var(--pz-p6) 59%, var(--pz-p7) 63%, var(--pz-text-3) 70%, var(--pz-text-3) 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: pz-run 2.2s linear infinite; }
+  .ai-fb { border-radius: 50%; color: var(--pz-text-3); }
+  .ai-fb:hover, .ai-fb.is-on { background: var(--pz-fill-2); color: var(--pz-ink); }
+  /* An answer arrives by rising into place. Nothing passes over it afterwards: Vinayak found
+     a line of light flowing by "weird". */
+  :is(.answer, .spotter-answer.is-arriving) { position: relative; overflow: hidden; animation: pz-arrive .55s var(--pz-spring) both; }
+  .ans-foot .btn { height: 28px; font-size: 13px; }
+  :is(.ai-suggest-card, .ai-plus-menu, .ai-typeahead) { background: var(--pz-glass); border-radius: var(--pz-r-l); box-shadow: inset 0 0 0 1px var(--pz-glass-edge), var(--pz-lift-3); -webkit-backdrop-filter: var(--pz-frost); backdrop-filter: var(--pz-frost); }
+  .ai-greeting { font-size: 34px; line-height: 40px; font-weight: 300; letter-spacing: -.035em; color: var(--pz-ink); }
+  /* "make sense" is set in the run of light, and the run moves through the words so slowly
+     that it is hardly seen to move. Each word is its own piece of text, so the second starts a
+     little farther along the run and the colour carries across the space between them. */
+  .ai-greeting .is-hi { background: var(--pz-run-loop) 0 0 / 400% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: ai-word-in .32s var(--pz-ease) forwards, pz-drift 44s linear infinite; animation-delay: calc(var(--i, 0) * 40ms), calc(var(--i, 0) * -2.2s); }
+  /* While the prompt is selected the run in "make sense" holds still, and it goes on from
+     where it stopped when the prompt is left: with the bar's own light at its fullest, two
+     things moving were one too many. (Only the drift is held; a word still arrives.) */
+  &:has(:is(.ai-prompt-card, .sp-bar):is(:focus-within, .is-focus)) .ai-greeting .is-hi { animation-play-state: running, paused; }
+
+  /* ============================== light, while something moves ============================== */
+  /* --pz-ai, --pz-ai-deep: the soft spectrum that flows through an AI placeholder. */
+  /* (both are set with the tokens at the top, light and dark) */
+
+  /* ============================== pages ============================== */
+  /* The product pages still stand on shared page styles (prism.base.css). These are the places
+     where Prism's own hand shows: the same flows and layouts, set the way the system sets things. */
+  /* Home: the two panels are cards lifted by light, their rows carry a soft round mark, and
+     the numbers are set light like every number in the system. */
+  /* Home is one screen and nothing on it scrolls. The greeting and the prompt stand in the
+     upper part; Recents and the Watchlist follow close under the mode pills (there was most of
+     a screen between them) and take the height that is left, down to the page's own padding. */
+  .home { overflow: hidden; }
+  .home-hero { min-height: 0; padding: clamp(36px, 9vh, 92px) 0 0; }
+  .home-spotter { padding: 0 16px; gap: 20px; }
+  .home-lists { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 40px 0 28px; }
+  /* (nothing fills the gap between the two panels: the prompt's light shows through it) */
+  .home-panels { flex: 1 1 auto; min-height: 0; max-height: 372px; gap: 16px; }
+  .home-panel { min-height: 0; border: 0; border-radius: var(--pz-r-xl); background: var(--pz-surface); box-shadow: var(--pz-lift-2); }
+  .home-panel-body { flex: 1 1 auto; min-height: 0; height: auto; }
+  .home-panel-head { height: 52px; padding: 0 10px 0 20px; }
+  .home-panel-title { font-size: 15px; line-height: 22px; letter-spacing: -.008em; }
+  .home-panel-sep { background: var(--pz-line-soft); }
+  .home-item { height: 56px; padding: 0 12px; border-radius: var(--pz-r); }
+  .home-item-ic { width: 32px; height: 32px; margin-right: 12px; border-radius: 50%; background: var(--pz-fill); color: var(--pz-text-2); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .home-item-label { color: var(--pz-ink); }
+  .home-item-desc { color: var(--pz-text-3); }
+  .home-kpi-value { font-size: 18px; line-height: 22px; font-weight: 400; letter-spacing: -.025em; color: var(--pz-ink); }
+  .home-trend { border-radius: 999px; padding: 0 7px 0 5px; }
+  /* The Liveboard. A dashboard is dense, so its tiles are drawn with a hairline and almost no
+     shadow: large soft shadows from tiles 16px apart run into each other and turn the gaps
+     grey. Nothing inside a tile is a card of its own (no box inside a box, no second shadow).
+     A note that has the first row to itself is a slim banner, not a row of empty space.
+
+     Spacing is one scale, used the same way everywhere on the board:
+       24  the page's side padding, and so the left edge of the title, the filters and the tiles
+       16  between tiles, inside a tile on every side, and from the filters to the first tile
+       12  between the tiles of a group, and from a tile's title to what it shows
+        8  between the filter chips, and between neighbours in a row of controls
+     The two bars are the same height (48): the title bar is not taller than its controls need
+     (it was 56, with a 24px title, and read as heavy), and the filters sit in the middle of
+     theirs with room around each chip (they were 6px apart and 2px under the bar). */
+  .lb-grid { --grid-banner: 32; --grid-pad-top: 4; --grid-pad-x: 24; --grid-gap: 16; --grid-pad-bottom: 24; }
+  /* the tabs stand on a line, so the mark under the chosen one has something to sit on */
+  .lb-header { height: 48px; padding: 0 24px; box-shadow: inset 0 -1px 0 var(--pz-line-soft); }
+  .workspace.is-scrolled .lb-header { box-shadow: inset 0 -1px 0 var(--pz-line); }
+  .lb-header .lb-title { font-size: 20px; line-height: 26px; letter-spacing: -.02em; }
+  .lb-badge { margin-right: 8px; }
+  .lb-badge .ic { width: 18px; height: 18px; }
+  .lb-meta { gap: 2px; margin-left: 8px; }
+  .lb-updated { margin-left: 8px; }
+  .lb-tabs { height: 48px; margin-left: 16px; }
+  .lb-tabs > .lb-divider { margin: 0 8px 0 0; }
+  .lb-tabs .tab { height: 48px; padding: 0 12px; }
+  .lb-tabs .tab::after { left: 12px; right: 12px; }
+  .lb-actions { margin-left: 16px; gap: 8px; }
+  .lb-actions .btn { height: 28px; font-size: 13px; }
+  .lb-actions .btn-icon { width: 28px; }
+  .lb-actions .act-ai { margin-right: 4px; padding: 0 12px 0 10px; }
+  .lb-filters { padding: 0 24px; }
+  .lb-filters-inner { min-height: 48px; padding: 10px 0; }
+  .lb-filters .chips { gap: 8px; }
+  .lb-filters .lb-divider { margin: 0 12px; }
+  .lb-filters .view-select { margin-left: -8px; }
+  /* every tile: 16 on every side, the title, 12, then what it shows */
+  .tile-viz { padding: 16px; box-shadow: var(--pz-lift-1); border-radius: var(--pz-r-l); }
+  .tile-inner { padding: 16px; }
+  .viz-head { min-height: 22px; }
+  .viz-desc { margin-top: 2px; }
+  .viz-body { margin-top: 12px; }
+  .viz-actions { right: -6px; top: -6px; }
+  /* a group is a heading over its tiles, with no box: the heading starts where the tiles do */
+  .group-head { padding: 2px 0 12px; }
+  .group-desc { margin-top: 2px; }
+  .group-grid { gap: 12px; padding: 0; }
+  .tile-inner .viz-body { margin-top: 8px; }
+  .kpi-sub { margin-top: 0; }
+  .kpi-hero { margin-top: 4px; }
+  .kpi-cmp { margin-top: 6px; gap: 6px; }
+  .kpi-spark { padding-top: 12px; }
+  .kpi-foot { padding-top: 8px; margin-left: -8px; }
+  .kpi-foot .kpi-analyze { height: 28px; padding: 0 8px; }
+  .chart-legend { padding: 0 0 8px; gap: 4px 16px; }
+  /* a table's columns start under the tile's title: its cells keep their own padding (the
+     hover veil needs it), so the table is set out by that much */
+  .tile :is(.tbl-scroll, .dt, .lt-table, .card, .mlist) { background: none; border-radius: 0; box-shadow: none; }
+  .tile .tbl-wrap { margin: 0 -12px; }
+  .tile .tbl-foot { padding: 12px 12px 0; }
+  .tile-note { display: flex; align-items: center; justify-content: center; border-radius: 999px; background: var(--pz-fill); }
+  .tile-note .note { display: flex; align-items: center; justify-content: center; padding: 0; margin: 0; }
+  .tile-note .note-h2 { margin: 0; line-height: 16px; }
+  .tile-note .note-h2 b { color: var(--pz-text-3); }
+  .tile-note .note-p { display: none; }
+  /* Lists: the page title is set light and large, like every page title in the system. */
+  .list-title { font-size: 24px; line-height: 30px; font-weight: 300; letter-spacing: -.025em; color: var(--pz-ink); }
+  .list-head { height: 52px; border-bottom: 0; box-shadow: inset 0 -1px 0 var(--pz-line-soft); }
+
+  /* ============================== dark mode, where a token is not enough ============================== */
+  &[data-theme="dark"] {
+    /* a dark layer on a dark page needs an edge to be seen at all */
+    .tip { box-shadow: 0 0 0 1px rgb(255 255 255 / .09), 0 16px 40px -14px rgb(0 0 0 / .7); }
+    /* the knob of a slider stands on a white track: it is told apart by a dark edge */
+    .range::-webkit-slider-thumb { box-shadow: 0 0 0 1px rgb(0 0 0 / .55), 0 2px 6px rgb(0 0 0 / .5); }
+    /* the page behind a pinned bar is dark glass */
+    .workspace.is-scrolled .lb-header, .workspace.filters-pinned .lb-filters { box-shadow: 0 1px 0 var(--pz-line); }
+    /* marks that are a colour in themselves keep it, a little lighter */
+    :is(.dt-star.is-on, .lt-fav.is-on, .meta-btn.is-on) { color: #f0c24a; }
+    :is(.lt-badge, .lt-verified-ic, .lb-badge) { color: var(--pz-info); }
+    ::selection { background: rgba(147, 180, 255, .32); }
+  }
+
+  /* ============================== crystal ============================== */
+  /* Rare: a picture of real glass (system/js/glass.js) for a hero asset. Not for empty states. */
+  .pz-crystal { display: block; background: center / contain no-repeat; pointer-events: none; mix-blend-mode: var(--pz-crystal-blend); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* written out: a pseudo-element inside :is() never matches */
+  [data-ds="prism"][data-ds] .sn-new::before,
+  [data-ds="prism"][data-ds] :is(.btn-ai.is-running, .sk, .spinner, .spin, .thinking-text, .shimmer-text, .answer, .spotter-answer, .progress-fill, .hl-fill),
+  [data-ds="prism"][data-ds] .reason-row.is-live .reason-dot::before { animation: none; }
+}
+
+/* The lab sets a typeface on #app itself (base.css): Prism's own has to be set there too to win. */
+#app[data-ds="prism"] { font-family: var(--pz-font); }
+/* The playground has no top bar: its panel is inset on all four sides. */
+#app[data-ds="prism"][data-page="playground"] > .page { margin-top: 8px; }
+/* The page panel keeps its inset when the docked navigation is put away. */
+#app[data-ds="prism"][data-nav="docked"].nav-collapsed > .page, #app[data-ds="prism"][data-nav="docked"].nav-collapsed > .workspace { margin-left: 8px; }
+/* Where the product slides the navigation over the page, Prism makes room for it. */
+#app[data-ds="prism"][data-nav="overlay"] > .page, #app[data-ds="prism"][data-nav="overlay"] > .workspace { transition: margin-left .28s var(--pz-ease); }
+#app[data-ds="prism"][data-nav="overlay"].nav-open > .page, #app[data-ds="prism"][data-nav="overlay"].nav-open > .workspace { margin-left: 264px; }

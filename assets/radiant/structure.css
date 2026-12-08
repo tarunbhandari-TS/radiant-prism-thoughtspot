@@ -1,0 +1,237 @@
+/* Radiant 4.0 base.css, structure only: the page-level rules (html, body, #app, buttons font) are left out so the marketing pages scroll. */
+
+/* Top navigation */
+.topnav { flex: 0 0 auto; display: flex; align-items: center; position: relative; z-index: 5; }
+.nav-spacer { flex: 1 1 auto; }
+.nav-burger, .nav-logo, .avatar { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border: 0; padding: 0; background: none; }
+.nav-search { display: flex; align-items: center; flex: 0 0 auto; position: relative; }
+.nav-search input { flex: 1 1 auto; min-width: 0; border: 0; outline: none; background: transparent; padding: 0; }
+.kbd-group { display: inline-flex; flex: 0 0 auto; }
+.kbd { display: inline-flex; align-items: center; justify-content: center; }
+
+/* Side navigation: fixed under the top bar, slides in from the left. */
+.sidenav { position: fixed; left: 0; top: 56px; bottom: 0; z-index: 900; }
+.sidenav-scrim { display: none; }
+.sn-hub { display: flex; flex-direction: column; height: 100%; }
+.sn-apps { display: flex; flex: 0 0 auto; margin: 0; padding: 0; list-style: none; }
+.sn-app { display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; outline: none; }
+.sn-panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.sn-head { display: flex; flex: 0 0 auto; }
+.sn-title { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sn-sections { flex: 1 1 auto; min-height: 0; overflow-y: hidden; scrollbar-width: none; }
+.sn-sections:hover { overflow-y: auto; scrollbar-width: auto; }
+.sn-section { user-select: none; }
+.sn-sec-head { position: relative; display: flex; align-items: center; margin: 0; }
+.sn-section.is-collapsed .sn-items { display: none; }
+.sn-items { display: flex; flex-direction: column; }
+.sn-item { display: flex; align-items: center; text-decoration: none; cursor: pointer; white-space: nowrap; min-width: 0; outline: none; }
+.sn-item.is-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.sn-text { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sn-ic, .sn-ext, .sn-chev { flex: 0 0 auto; }
+/* The playground has no product navigation. */
+#app[data-nav="none"] .nav-burger, #app[data-nav="none"] .sidenav, #app[data-nav="none"] .sidenav-scrim { display: none; }
+/* The playground is not part of the product: it has no top bar either (the product's logo, search and profile are not its own). */
+#app[data-page="playground"] > .topnav { display: none; }
+/* The slot at the foot of the menu (explorations only), and a "New" mark on an item. */
+.sn-foot { flex: 0 0 auto; }
+.sn-new { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.sn-new-art { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; }
+.sn-new-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.sn-new-go { flex: 0 0 auto; }
+.sn-tag { flex: 0 0 auto; }
+
+/* Workspace: the area under the top bar. Its shape follows the Radiance liveboard recipe:
+   relative, clipped and isolated, so the field (z-index 0) sits under the content. */
+.workspace { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; position: relative; overflow: hidden; isolation: isolate; }
+
+/* Liveboard header: sticky inside the scrolling canvas, and as wide as the canvas
+   including its scrollbar gutter (--sbw), like the product's compactHeaderContainer. */
+.lb-header { display: flex; align-items: center; position: sticky; top: 0; z-index: 3; margin-right: calc(-1 * var(--sbw, 0px)); }
+.lb-title-group { display: flex; align-items: center; flex: 0 0 auto; min-width: 0; }
+.lb-badge { display: inline-flex; flex: 0 0 auto; }
+.lb-title { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-meta { display: flex; align-items: center; flex: 0 0 auto; }
+.lb-updated { white-space: nowrap; cursor: pointer; }
+.lb-divider { flex: 0 0 auto; display: inline-block; }
+.lb-tabs { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; position: relative; }
+.tabs-scroller { display: flex; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; flex: 1 1 auto; min-width: 0; scroll-behavior: smooth; }
+.tabs-scroller::-webkit-scrollbar { display: none; }
+.tab { flex: 0 0 auto; border: 0; background: none; position: relative; white-space: nowrap; }
+.tab-label { display: block; }
+.tabs-chev { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border: 0; padding: 0; }
+.tabs-chev.is-hidden { visibility: hidden; }
+.lb-actions { display: flex; align-items: center; flex: 0 0 auto; }
+
+/* Filter bar: scrolls away with the board. The header's filter toggle pins it back under
+   the header (sticky) with a 300ms slide, and unpins it with the reverse slide. */
+.lb-filters { position: relative; z-index: 2; }
+.workspace.filters-pinned .lb-filters { position: sticky; top: 56px; animation: lb-filters-down .3s ease-out; }
+.workspace.filters-unpinning .lb-filters { animation: lb-filters-up .3s ease-out forwards; }
+@keyframes lb-filters-down { from { transform: translate3d(0, -100%, 0); } to { transform: none; } }
+@keyframes lb-filters-up { from { transform: none; } to { transform: translate3d(0, -100%, 0); } }
+.lb-filters-inner { display: flex; align-items: flex-start; }
+.chips { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; }
+.chip { display: inline-flex; align-items: center; flex: 0 0 auto; white-space: nowrap; max-width: 380px; user-select: none; }
+.chip-text, .chip-value { overflow: hidden; text-overflow: ellipsis; }
+.view-select { display: inline-flex; align-items: center; flex: 0 0 auto; border: 0; background: none; white-space: nowrap; }
+.local-note { white-space: nowrap; }
+
+/* Canvas and grid */
+.lb-canvas { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; position: relative; z-index: 1; outline: none; overscroll-behavior: contain; }
+/* Tiles are placed by LB.layoutGrid with react-grid-layout's formulas (see board.js). */
+.lb-grid { position: relative; --grid-gap: 16px; --grid-pad-x: 24px; --grid-pad-top: 24px; --grid-pad-bottom: 24px; }
+.tile { min-width: 0; min-height: 0; position: relative; overflow: hidden; }
+.lb-grid > .tile { position: absolute; }
+.note { height: 100%; overflow: hidden; }
+.note-h2, .note-p { margin: 0; }
+.group { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.group-head { flex: 0 0 auto; min-width: 0; }
+.group-title, .group-desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.group-divider { flex: 0 0 auto; }
+.group-grid { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.viz { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.viz-head { display: flex; align-items: flex-start; flex: 0 0 auto; position: relative; min-width: 0; }
+.viz-titles { min-width: 0; flex: 1 1 auto; }
+.viz-title, .viz-desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.viz-actions { display: flex; align-items: center; flex: 0 0 auto; }
+.viz-body { flex: 1 1 auto; min-height: 0; position: relative; display: flex; flex-direction: column; }
+.chart { flex: 1 1 auto; min-height: 0; width: 100%; overflow: hidden; display: flex; }
+.chart-hc { flex: 1 1 auto; min-width: 0; height: 100%; }
+.chart-legend { flex: 0 0 auto; display: flex; flex-direction: column; align-items: stretch; overflow-y: auto; max-width: 30%; }
+.lg-item { display: flex; align-items: center; border: 0; background: none; padding: 0; font: inherit; text-align: left; white-space: nowrap; min-width: 0; }
+.lg-mark { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.lg-swatch { display: block; }
+.lg-label { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cp-bar { display: flex; }
+.cp-block { display: block; flex: 0 0 auto; border: 0; padding: 0; cursor: pointer; }
+.cp-hex { display: flex; align-items: center; }
+.cp-selected { display: inline-block; flex: 0 0 auto; }
+.ax { display: inline-flex; align-items: center; white-space: nowrap; }
+.ax-t { overflow: hidden; text-overflow: ellipsis; }
+.ax-sort, .ax-caret { flex: 0 0 auto; display: inline-block; }
+.kpi { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.kpi-cmp { display: flex; align-items: center; flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+.kpi-delta { display: inline-flex; align-items: center; flex: 0 0 auto; }
+.kpi-spark { flex: 1 1 auto; min-height: 36px; }
+.kpi-foot { flex: 0 0 auto; display: flex; }
+.headline { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; }
+.tbl-wrap { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.tbl-scroll { overflow: auto; flex: 1 1 auto; min-height: 0; }
+.tbl { border-collapse: separate; border-spacing: 0; width: 100%; }
+.tbl th { position: sticky; top: 0; z-index: 1; cursor: pointer; user-select: none; }
+.tbl tfoot td { position: sticky; bottom: 0; }
+.th-in { display: inline-flex; align-items: center; }
+.tbl .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+.tbl .is-num .th-in { flex-direction: row-reverse; }
+.tot-label, .tot-value { display: block; }
+
+/* Widget states */
+.state { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 0; }
+.state-error { flex-direction: row; gap: 12px; text-align: left; }
+.state-actions { display: flex; gap: 8px; }
+.loader { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; }
+.skel { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.sk { display: block; }
+
+/* Icons */
+.ic { display: block; flex: 0 0 auto; width: 18px; height: 18px; }
+.ic-xs { width: 12px; height: 12px; }
+.ic-s { width: 14px; height: 14px; }
+.ic-m { width: 16px; height: 16px; }
+.ic.rd { fill: currentColor; }
+.ic.lu { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; white-space: nowrap; border-style: solid; border-width: 0; position: relative; user-select: none; }
+.btn:disabled { cursor: not-allowed; }
+.btn-label { overflow: hidden; text-overflow: ellipsis; }
+
+/* Small controls */
+.cb, .rb, .tg { display: inline-flex; align-items: center; cursor: pointer; user-select: none; }
+.cb-box, .rb-dot { position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; }
+.cb-tick { opacity: 0; }
+.cb.is-checked .cb-tick { opacity: 1; }
+.tg-track { position: relative; flex: 0 0 auto; display: inline-block; }
+.tg-thumb { position: absolute; top: 50%; left: 0; }
+.seg { display: inline-flex; position: relative; isolation: isolate; }
+.seg-item { position: relative; z-index: 1; border: 0; background: none; white-space: nowrap; }
+.seg-hl { position: absolute; z-index: 0; }
+.select { display: inline-flex; align-items: center; justify-content: space-between; white-space: nowrap; }
+.input { display: inline-flex; align-items: center; position: relative; }
+.input input { flex: 1 1 auto; min-width: 0; border: 0; outline: none; background: transparent; padding: 0; }
+
+/* Portal: popovers, tooltips, modals and toasts */
+.portal { position: fixed; inset: 0; pointer-events: none; z-index: 1000; }
+.portal > * { pointer-events: auto; }
+.popover { position: fixed; opacity: 0; transform: translateY(-4px); transition: opacity .12s ease, transform .12s ease; }
+.popover.popover-in { opacity: 1; transform: none; }
+.menu-item { display: flex; align-items: center; cursor: pointer; white-space: nowrap; }
+.menu-label { flex: 1 1 auto; }
+.tip { position: fixed; pointer-events: none !important; z-index: 1300; opacity: 0; white-space: nowrap; }
+.tip.tip-in { opacity: 1; }
+.modal-overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .2s ease-in-out; }
+.modal-overlay.modal-in { opacity: 1; }
+.modal { display: flex; flex-direction: column; overflow: hidden; }
+.toast { position: fixed; left: 50%; bottom: 16px; transform: translate(-50%, 12px); opacity: 0; transition: transform .2s ease, opacity .2s ease; z-index: 1200; }
+.toast.toast-in { transform: translate(-50%, 0); opacity: 1; }
+
+/* Filter modal */
+.filter-modal .fm-body { display: flex; flex: 1 1 auto; min-height: 0; }
+.filter-modal .fm-rail { flex: 0 0 auto; overflow-y: auto; }
+.filter-modal .fm-rail-item { display: flex; align-items: center; cursor: pointer; position: relative; }
+.filter-modal .fm-rail-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; }
+.filter-modal .fm-panel { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; overflow-y: auto; }
+.filter-modal .fm-panel > * { flex-shrink: 0; }
+.filter-modal.is-bulk .fm-rail { display: none; }
+.filter-modal .fm-tabsrow { display: flex; align-items: center; justify-content: space-between; }
+.fm-tabs { display: inline-flex; }
+.fm-tab { border: 0; background: none; }
+.filter-modal .fm-panel > .fm-list { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+.filter-modal .fm-list-scroll { overflow-y: auto; flex: 1 1 auto; min-height: 0; }
+.filter-modal .fm-row { display: flex; align-items: center; cursor: pointer; }
+.filter-modal .fm-row .cb { width: 100%; pointer-events: none; }
+.filter-modal .cb-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.filter-modal .fm-footer { display: flex; align-items: center; flex: 0 0 auto; }
+.filter-modal .fm-spacer { flex: 1 1 auto; }
+.filter-modal .fm-date-row { display: flex; align-items: center; }
+.filter-modal .fm-bulk { width: 100%; resize: none; outline: none; }
+
+/* Spotter */
+.spotter-modal .sp { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.spotter-modal .sp-header { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; }
+.spotter-modal .sp-title { display: flex; align-items: center; }
+.spotter-modal .sp-title h4 { margin: 0; }
+.spotter-modal .sp-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.spotter-modal .sp-thread { margin: 0 auto; }
+.spotter-modal .msg { display: flex; flex-direction: column; }
+.spotter-modal .msg-user { align-items: flex-start; }
+.spotter-modal .msg-thinking { flex-direction: row; align-items: center; }
+.spotter-modal .answer { display: flex; flex-direction: column; }
+.spotter-modal .ans-head { display: flex; align-items: flex-start; justify-content: space-between; }
+.spotter-modal .ans-tokens { display: flex; flex-wrap: wrap; min-width: 0; }
+.spotter-modal .ans-tools { display: flex; align-items: center; flex: 0 0 auto; }
+.spotter-modal .ans-chart { width: 100%; }
+.spotter-modal .ans-foot { display: flex; align-items: center; }
+.spotter-modal .sp-composer { flex: 0 0 auto; }
+.sp-input { width: 100%; resize: none; border: 0; outline: none; background: transparent; display: block; }
+.tok { display: inline-flex; align-items: center; white-space: nowrap; }
+.switcher { display: inline-flex; position: relative; }
+.switcher-opt { position: relative; z-index: 1; border: 0; background: none; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.switcher-hl { position: absolute; z-index: 0; }
+.sp-bar { position: relative; }
+.sp-controls { display: flex; align-items: center; justify-content: space-between; }
+.sp-left, .sp-right { display: flex; align-items: center; }
+.sp-disclaimer { text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+
+/* ---------- Radiant 4.0 lab: page container ----------
+   Every page except the liveboard renders into .page > .page-main (the liveboard keeps
+   .workspace > .lb-canvas). Same recipe as .workspace: relative, clipped and isolated, so a
+   page can host a Radiance field (z-index 0) under its scrolling content (z-index 1). Pages
+   scroll inside .page-main; the body never scrolls. Docked side navigation (data-nav="docked"
+   on #app) offsets .page per system, in current.css and exp1.css. */
+.page { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; position: relative; overflow: hidden; isolation: isolate; }
+.page-main { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; position: relative; z-index: 1; outline: none; }
